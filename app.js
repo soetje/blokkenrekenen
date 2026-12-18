@@ -358,13 +358,9 @@ function generateQuestion() {
   }
   const ans = mult * table;
   const visuals = [];
-  const showCount = Math.min(mult, 4);
-  for (let i = 0; i < showCount; i++) {
+  for (let i = 0; i < mult; i++) {
     if (i > 0) visuals.push({ type: 'op', value: '+' });
     visuals.push({ type: 'block', value: table });
-  }
-  if (mult > 4) {
-    visuals.push({ type: 'op', value: `... (${mult}×)` });
   }
 
   return {
