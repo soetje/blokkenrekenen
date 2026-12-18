@@ -305,7 +305,7 @@ function generateQuestion() {
   }
 
   if (state.mode === 'aanvullen') {
-    const target = lvl === 1 ? 10 : lvl === 2 ? 20 : randInt(2, lvl === 3 ? 5 : 10) * 10;
+    const target = randInt(1, 10) * 10;
     const a = randInt(1, target - 1);
     const ans = target - a;
     return {
