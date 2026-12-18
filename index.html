@@ -42,10 +42,22 @@
       <button id="reset-scores" class="icon-btn" title="Puntentelling wissen" aria-label="Puntentelling wissen">
         🔄
       </button>
-      <a class="download-app" href="https://github.com/soetje/blokkenrekenen/releases/latest/download/BlokkenRekenen.apk">
+      <button id="download-app" class="download-app" type="button">
         ⬇️ Android-app
-      </a>
+      </button>
     </div>
+    <dialog id="download-dialog" class="download-dialog" aria-labelledby="download-dialog-title">
+      <form id="download-form">
+        <h2 id="download-dialog-title">Android-app downloaden</h2>
+        <label for="download-code">Vul de code in om verder te gaan:</label>
+        <input id="download-code" class="download-code-input" type="password" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="download-error" required />
+        <p id="download-error" class="download-error" aria-live="polite"></p>
+        <div class="download-dialog-actions">
+          <button id="download-cancel" class="download-cancel" type="button">Annuleren</button>
+          <button class="download-submit" type="submit">Verder</button>
+        </div>
+      </form>
+    </dialog>
   </header>
 
   <div class="layout">

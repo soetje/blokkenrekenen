@@ -39,6 +39,14 @@ const RAINBOW_COLORS = [
 const soundToggleBtn = document.getElementById('sound-toggle');
 const voiceToggleBtn = document.getElementById('voice-toggle');
 const resetScoresBtn = document.getElementById('reset-scores');
+const downloadAppBtn = document.getElementById('download-app');
+const downloadDialog = document.getElementById('download-dialog');
+const downloadForm = document.getElementById('download-form');
+const downloadCodeInput = document.getElementById('download-code');
+const downloadError = document.getElementById('download-error');
+// This is a convenience prompt only; the public GitHub release URL is not access-controlled.
+const APK_DOWNLOAD_CODE = '684';
+const APK_DOWNLOAD_URL = 'https://github.com/soetje/blokkenrekenen/releases/latest/download/BlokkenRekenen.apk';
 const modeButtons = document.querySelectorAll('.mode-btn');
 const diffButtons = document.querySelectorAll('.diff-btn[data-level]');
 const tafelButtons = document.querySelectorAll('.diff-btn[data-tafel]');
@@ -630,6 +638,32 @@ resetScoresBtn.addEventListener('click', () => {
     renderQuestion();
   }
   playTone(330, 0.14, 'triangle');
+});
+
+downloadAppBtn.addEventListener('click', () => {
+  downloadCodeInput.value = '';
+  downloadError.textContent = '';
+  downloadCodeInput.removeAttribute('aria-invalid');
+  downloadDialog.showModal();
+  downloadCodeInput.focus();
+});
+
+document.getElementById('download-cancel').addEventListener('click', () => {
+  downloadDialog.close();
+});
+
+downloadForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (downloadCodeInput.value.trim() !== APK_DOWNLOAD_CODE) {
+    downloadCodeInput.setAttribute('aria-invalid', 'true');
+    downloadError.textContent = 'De code klopt niet. Probeer het opnieuw.';
+    downloadCodeInput.focus();
+    downloadCodeInput.select();
+    return;
+  }
+
+  downloadDialog.close();
+  window.location.assign(APK_DOWNLOAD_URL);
 });
 
 speakBtn.addEventListener('click', () => {
