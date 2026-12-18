@@ -50,7 +50,6 @@ const answersGrid = document.getElementById('answers-grid');
 const AUTO_NEXT_DELAY_MS = 1500;
 const progressFill = document.getElementById('progress-fill');
 const progressText = document.getElementById('progress-text');
-const rewardCountEl = document.getElementById('reward-count');
 const trophyCaseEl = document.getElementById('trophy-case');
 const LEVEL_NAMES = { 1: 'Tot 10', 2: 'Tot 20', 3: 'Super (tot 50)', 4: 'Mega (tot 100)' };
 const rewardPopupEl = document.getElementById('reward-popup');
@@ -501,10 +500,6 @@ function updateStatsUI() {
   progressText.textContent = rewardReached
     ? '🎉 Beloning gehaald!'
     : `Nog ${STARS_PER_REWARD - inReward} sterren voor een beloning`;
-
-  const totalTrophies = Object.values(state.starsByLevel)
-    .reduce((sum, s) => sum + Math.floor(s / STARS_PER_REWARD), 0);
-  rewardCountEl.textContent = `🏆 ${totalTrophies}`;
 
   document.querySelectorAll('[data-level-trophies]').forEach((el) => {
     const s = state.starsByLevel[el.dataset.levelTrophies];
