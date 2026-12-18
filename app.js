@@ -496,11 +496,6 @@ function updateStatsUI() {
   const totalTrophies = Object.values(state.starsByLevel)
     .reduce((sum, s) => sum + Math.floor(s / STARS_PER_REWARD), 0);
   rewardCountEl.textContent = `🏆 ${totalTrophies}`;
-
-  document.querySelectorAll('[data-level-stats]').forEach((el) => {
-    const s = state.starsByLevel[el.dataset.levelStats];
-    el.textContent = `⭐ ${s} · 🏆 ${Math.floor(s / STARS_PER_REWARD)}`;
-  });
 }
 
 function showRewardPopup() {
