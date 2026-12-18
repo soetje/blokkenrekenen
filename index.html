@@ -43,25 +43,7 @@
     </div>
   </header>
 
-  <div class="progress-wrap">
-    <div class="progress-track">
-      <div id="progress-fill" class="progress-fill"></div>
-      <div class="progress-ticks"></div>
-    </div>
-    <span id="progress-text" class="progress-text"></span>
-    <span id="reward-count" class="reward-count" title="Gehaalde beloningen">🏆 0</span>
-  </div>
-
-  <div id="trophy-case" class="trophy-case" aria-label="Mijn trofeeën"></div>
-
-  <div id="reward-popup" class="reward-popup" aria-live="polite">
-    <div class="reward-card">
-      <div class="reward-trophy">🏆</div>
-      <p class="reward-title">Beloning verdiend!</p>
-      <p class="reward-sub">Je hebt weer 10 sterren gehaald</p>
-    </div>
-  </div>
-
+  <div class="layout">
   <nav class="mode-nav" aria-label="Spelstanden">
     <button class="mode-btn active" data-mode="plusmin">
       <span class="mode-icon">➕➖</span>
@@ -88,6 +70,26 @@
       <span>Blokken Bouwen</span>
     </button>
   </nav>
+
+  <div class="content">
+  <div class="progress-wrap">
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill"></div>
+      <div class="progress-ticks"></div>
+    </div>
+    <span id="progress-text" class="progress-text"></span>
+    <span id="reward-count" class="reward-count" title="Gehaalde beloningen">🏆 0</span>
+  </div>
+
+  <div id="trophy-case" class="trophy-case" aria-label="Mijn trofeeën"></div>
+
+  <div id="reward-popup" class="reward-popup" aria-live="polite">
+    <div class="reward-card">
+      <div class="reward-trophy">🏆</div>
+      <p class="reward-title">Beloning verdiend!</p>
+      <p class="reward-sub">Je hebt weer 10 sterren gehaald</p>
+    </div>
+  </div>
 
   <main class="game-container">
     <!-- Rekenmodus (Plus/Min, Aanvullen, Keer) -->
@@ -145,6 +147,8 @@
       </div>
     </section>
   </main>
+  </div>
+  </div>
 
   <script src="app.js"></script>
   <script>
