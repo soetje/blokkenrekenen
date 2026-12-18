@@ -8,6 +8,7 @@ function loadStarsByLevel() {
 const state = {
   mode: 'plusmin', // 'plusmin' | 'aanvullen' | 'keer' | 'delen' | 'bouwen'
   level: 1,        // 1: tot 10, 2: tot 20, 3: tot 50, 4: tot 100
+  tafel: 1,        // gekozen tafel bij de tafelmodus (1-10)
   starsByLevel: loadStarsByLevel(),
   streak: 0,
   soundEnabled: true,
@@ -38,7 +39,10 @@ const RAINBOW_COLORS = [
 const soundToggleBtn = document.getElementById('sound-toggle');
 const voiceToggleBtn = document.getElementById('voice-toggle');
 const modeButtons = document.querySelectorAll('.mode-btn');
-const diffButtons = document.querySelectorAll('.diff-btn');
+const diffButtons = document.querySelectorAll('.diff-btn[data-level]');
+const tafelButtons = document.querySelectorAll('.diff-btn[data-tafel]');
+const levelBar = document.getElementById('level-bar');
+const tafelBar = document.getElementById('tafel-bar');
 const quizView = document.getElementById('quiz-view');
 const buildView = document.getElementById('build-view');
 const visualStage = document.getElementById('visual-stage');
@@ -348,8 +352,7 @@ function generateQuestion() {
   let table;
   let mult;
   if (state.mode === 'tafels') {
-    const group = TAFELS_PER_LEVEL[lvl];
-    table = group[randInt(0, group.length - 1)];
+    table = state.tafel;
     mult = randInt(1, 10);
   } else {
     const tables = lvl === 1 ? [2] : lvl === 2 ? [2, 5, 10] : [2, 3, 4, 5, 10];
@@ -545,11 +548,31 @@ function renderBuildCharacter() {
 }
 
 // Event listeners
+function levelForTafel(t) {
+  const level = Object.keys(TAFELS_PER_LEVEL).find((l) => TAFELS_PER_LEVEL[l].includes(t));
+  return Number(level);
+}
+
+function setTafel(t) {
+  state.tafel = t;
+  state.level = levelForTafel(t);
+  tafelButtons.forEach((b) => b.classList.toggle('active', Number(b.dataset.tafel) === t));
+  diffButtons.forEach((b) => b.classList.toggle('active', Number(b.dataset.level) === state.level));
+  updateStatsUI();
+}
+
 modeButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
     modeButtons.forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
     state.mode = btn.dataset.mode;
+
+    const isTafels = state.mode === 'tafels';
+    levelBar.classList.toggle('hidden', isTafels);
+    tafelBar.classList.toggle('hidden', !isTafels);
+    if (isTafels) {
+      setTafel(state.tafel);
+    }
 
     if (state.mode === 'bouwen') {
       quizView.classList.add('hidden');
@@ -569,6 +592,13 @@ diffButtons.forEach((btn) => {
     btn.classList.add('active');
     state.level = Number(btn.dataset.level);
     updateStatsUI();
+    renderQuestion();
+  });
+});
+
+tafelButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setTafel(Number(btn.dataset.tafel));
     renderQuestion();
   });
 });
