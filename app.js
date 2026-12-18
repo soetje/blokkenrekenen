@@ -25,7 +25,6 @@ const BLOCK_COLORS = {
   4: '#22c55e', // Groen
   5: '#06b6d4', // Lichtblauw
   6: '#6366f1', // Indigo / Paars
-  7: 'rainbow', // Regenboog
   8: '#ec4899', // Roze / Magenta (Octoblock)
   9: '#94a3b8', // Grijs (3x3 vierkant)
   10: '#ffffff', // Wit met rode rand

@@ -435,6 +435,24 @@ button {
   transform: rotate(-90deg);
 }
 
+.menu.closed {
+  width: auto;
+  align-self: flex-start;
+}
+
+.layout:has(.menu.closed) {
+  max-width: none;
+}
+
+.layout:has(.menu.closed) .progress-wrap,
+.layout:has(.menu.closed) .game-container {
+  max-width: none;
+}
+
+.menu.closed .menu-toggle {
+  width: auto;
+}
+
 .menu.closed .mode-nav {
   display: none;
 }
@@ -1129,7 +1147,12 @@ border-color: #2563eb;
     align-items: center;
     padding: 0 8px;
   }
-  .menu {
+  .menu,
+  .menu.closed {
+    width: 100%;
+  }
+  .menu-toggle,
+  .menu.closed .menu-toggle {
     width: 100%;
   }
   .mode-nav {
