@@ -259,6 +259,8 @@ function generateOptions(answer, minVal = 0, maxVal = 50) {
   return shuffle([...options]);
 }
 
+const TAFELS_PER_LEVEL = { 1: [1, 2, 3], 2: [4, 5, 6], 3: [7, 8], 4: [9, 10] };
+
 function generateQuestion() {
   const lvl = state.level;
   const maxSum = lvl === 1 ? 10 : lvl === 2 ? 20 : lvl === 3 ? 50 : 100;
@@ -342,10 +344,18 @@ function generateQuestion() {
     };
   }
 
-  // Keer & Dubbel
-  const tables = lvl === 1 ? [2] : lvl === 2 ? [2, 5, 10] : [2, 3, 4, 5, 10];
-  const table = tables[randInt(0, tables.length - 1)];
-  const mult = randInt(1, lvl === 1 ? 5 : 10);
+  // Keer: per niveau een paar tafels; Tafels 1-10: elk niveau een deel van de tafels
+  let table;
+  let mult;
+  if (state.mode === 'tafels') {
+    const group = TAFELS_PER_LEVEL[lvl];
+    table = group[randInt(0, group.length - 1)];
+    mult = randInt(1, 10);
+  } else {
+    const tables = lvl === 1 ? [2] : lvl === 2 ? [2, 5, 10] : [2, 3, 4, 5, 10];
+    table = tables[randInt(0, tables.length - 1)];
+    mult = randInt(1, lvl === 1 ? 5 : 10);
+  }
   const ans = mult * table;
   const visuals = [];
   const showCount = Math.min(mult, 4);
