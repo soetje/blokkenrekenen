@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlokkenRekenen - Numberblocks Avontuur!</title>
+  <meta name="theme-color" content="#7dd3fc" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="BlokkenRekenen" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="world-bg" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="hills"></div>
+  </div>
+  <div id="confetti-container"></div>
+
+  <header class="top-bar">
+    <div class="brand">
+      <span class="logo-block">1</span>
+      <span class="logo-block b2">2</span>
+      <span class="logo-block b3">3</span>
+      <h1>BlokkenRekenen</h1>
+    </div>
+
+    <div class="stats">
+      <button id="sound-toggle" class="icon-btn" title="Geluid aan/uit" aria-label="Geluid aan of uit">
+        🔊
+      </button>
+      <button id="voice-toggle" class="icon-btn" title="Voorlezen aan/uit" aria-label="Voorlezen aan of uit">
+        🗣️
+      </button>
+    </div>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill"></div>
+      <div class="progress-ticks"></div>
+    </div>
+    <span id="progress-text" class="progress-text"></span>
+    <span id="reward-count" class="reward-count" title="Gehaalde beloningen">🏆 0</span>
+  </div>
+
+  <div id="reward-popup" class="reward-popup" aria-live="polite">
+    <div class="reward-card">
+      <div class="reward-trophy">🏆</div>
+      <p class="reward-title">Beloning verdiend!</p>
+      <p class="reward-sub">Je hebt weer 10 sterren gehaald</p>
+    </div>
+  </div>
+
+  <nav class="mode-nav" aria-label="Spelstanden">
+    <button class="mode-btn active" data-mode="plusmin">
+      <span class="mode-icon">➕➖</span>
+      <span>Plus &amp; Min</span>
+    </button>
+    <button class="mode-btn" data-mode="aanvullen">
+      <span class="mode-icon">🧩</span>
+      <span>Maak 10 &amp; 20</span>
+    </button>
+    <button class="mode-btn" data-mode="keer">
+      <span class="mode-icon">✖️</span>
+      <span>Keer &amp; Dubbel</span>
+    </button>
+    <button class="mode-btn" data-mode="delen">
+      <span class="mode-icon">➗</span>
+      <span>Delen</span>
+    </button>
+    <button class="mode-btn" data-mode="bouwen">
+      <span class="mode-icon">🧱</span>
+      <span>Blokken Bouwen</span>
+    </button>
+  </nav>
+
+  <main class="game-container">
+    <!-- Rekenmodus (Plus/Min, Aanvullen, Keer) -->
+    <section id="quiz-view" class="card">
+      <div class="difficulty-bar">
+        <span class="diff-label">Niveau:</span>
+        <button class="diff-btn active" data-level="1">Tot 10</button>
+        <button class="diff-btn" data-level="2">Tot 20</button>
+        <button class="diff-btn" data-level="3">Super (tot 50)</button>
+        <button class="diff-btn" data-level="4">Mega (tot 100)</button>
+      </div>
+
+      <div id="visual-stage" class="visual-stage">
+        <!-- Hier komen de Numberblocks-achtige figuren -->
+      </div>
+
+      <div id="question-box" class="question-box">
+        <span id="question-text">3 + 4 = ?</span>
+        <button id="speak-btn" class="speak-btn" title="Lees voor" aria-label="Lees de som voor">🔈</button>
+      </div>
+
+      <div id="feedback-banner" class="feedback-banner hidden"></div>
+
+      <div id="answers-grid" class="answers-grid">
+        <!-- Antwoordknoppen worden hier gegenereerd -->
+      </div>
+
+    </section>
+
+    <!-- Vrij Bouwen Modus -->
+    <section id="build-view" class="card hidden">
+      <h2 class="build-title">Bouw je eigen Blokkenvriend!</h2>
+      <p class="build-subtitle">Tik op de knoppen om blokken erbij te doen of weg te halen.</p>
+
+      <div class="build-stage">
+        <div id="build-character" class="build-character"></div>
+      </div>
+
+      <div class="build-controls">
+        <button class="build-action minus" data-delta="-10">-10</button>
+        <button class="build-action minus" data-delta="-1">-1</button>
+        <div class="build-readout" id="build-number">5</div>
+        <button class="build-action plus" data-delta="1">+1</button>
+        <button class="build-action plus" data-delta="10">+10</button>
+      </div>
+
+      <div class="build-presets">
+        <button class="preset-btn" data-set="1">1</button>
+        <button class="preset-btn" data-set="4">4 (Vierkant!)</button>
+        <button class="preset-btn" data-set="7">7 (Regenboog!)</button>
+        <button class="preset-btn" data-set="9">9 (3×3)</button>
+        <button class="preset-btn" data-set="10">10 (Raket!)</button>
+        <button class="preset-btn" data-set="16">16 (4×4)</button>
+        <button class="preset-btn" data-set="25">25 (5×5)</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

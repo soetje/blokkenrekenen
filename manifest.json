@@ -1,0 +1,19 @@
+{
+  "name": "BlokkenRekenen - Numberblocks Avontuur!",
+  "short_name": "BlokkenRekenen",
+  "lang": "nl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e6f4ff",
+  "theme_color": "#7dd3fc",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
