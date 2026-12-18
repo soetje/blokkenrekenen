@@ -460,6 +460,12 @@ font-weight: 600;
 opacity: 0.9;
 }
 
+.level-trophies {
+display: block;
+font-size: 0.78rem;
+font-weight: 700;
+}
+
 .diff-btn.active {
 background: #3b82f6;
 color: white;
