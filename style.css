@@ -454,7 +454,7 @@ button {
 }
 
 .level-stats {
-display: block;
+display: inline;
 font-size: 0.78rem;
 font-weight: 600;
 opacity: 0.9;
