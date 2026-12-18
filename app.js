@@ -51,6 +51,8 @@ const AUTO_NEXT_DELAY_MS = 1500;
 const progressFill = document.getElementById('progress-fill');
 const progressText = document.getElementById('progress-text');
 const rewardCountEl = document.getElementById('reward-count');
+const trophyCaseEl = document.getElementById('trophy-case');
+const LEVEL_NAMES = { 1: 'Tot 10', 2: 'Tot 20', 3: 'Super (tot 50)', 4: 'Mega (tot 100)' };
 const rewardPopupEl = document.getElementById('reward-popup');
 let rewardPopupTimer = null;
 const buildCharacterEl = document.getElementById('build-character');
@@ -433,6 +435,7 @@ function handleAnswer(selected, btnEl) {
     state.streak += 1;
     localStorage.setItem('nb_stars_by_level', JSON.stringify(state.starsByLevel));
     updateStatsUI();
+    pulseProgress();
     if (state.starsByLevel[state.level] % STARS_PER_REWARD === 0) {
       showRewardPopup();
       launchConfetti();
@@ -501,6 +504,23 @@ function updateStatsUI() {
     const s = state.starsByLevel[el.dataset.levelTrophies];
     el.textContent = `🏆 ${Math.floor(s / STARS_PER_REWARD)}`;
   });
+
+  trophyCaseEl.innerHTML = '';
+  Object.entries(state.starsByLevel).forEach(([level, s]) => {
+    for (let i = 0; i < Math.floor(s / STARS_PER_REWARD); i++) {
+      const icon = document.createElement('span');
+      icon.className = 'trophy-icon';
+      icon.textContent = '🏆';
+      icon.title = LEVEL_NAMES[level];
+      trophyCaseEl.appendChild(icon);
+    }
+  });
+}
+
+function pulseProgress() {
+  progressFill.classList.remove('pulse');
+  void progressFill.offsetWidth;
+  progressFill.classList.add('pulse');
 }
 
 function showRewardPopup() {
