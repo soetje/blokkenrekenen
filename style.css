@@ -461,9 +461,22 @@ opacity: 0.9;
 }
 
 .level-trophies {
-display: block;
+position: absolute;
+top: -0.6rem;
+right: -0.6rem;
+padding: 0.1rem 0.45rem;
+border-radius: 999px;
+background: #fff7d1;
+border: 2px solid #f5c542;
+box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
 font-size: 0.78rem;
 font-weight: 700;
+color: #5a4300;
+white-space: nowrap;
+}
+
+.diff-btn {
+position: relative;
 }
 
 .diff-btn.active {
