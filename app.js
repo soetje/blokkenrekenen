@@ -38,6 +38,7 @@ const RAINBOW_COLORS = [
 // DOM-elementen
 const soundToggleBtn = document.getElementById('sound-toggle');
 const voiceToggleBtn = document.getElementById('voice-toggle');
+const resetScoresBtn = document.getElementById('reset-scores');
 const modeButtons = document.querySelectorAll('.mode-btn');
 const diffButtons = document.querySelectorAll('.diff-btn[data-level]');
 const tafelButtons = document.querySelectorAll('.diff-btn[data-tafel]');
@@ -386,6 +387,7 @@ function renderQuestion() {
 
   // Teken de blokkenfiguren
   visualStage.innerHTML = '';
+  visualStage.classList.toggle('share-mode', state.mode === 'delen');
   const compact = q.visuals.length > 3 || state.level >= 3;
   q.visuals.forEach((item) => {
     if (item.type === 'block') {
@@ -615,6 +617,19 @@ voiceToggleBtn.addEventListener('click', () => {
   if (state.voiceEnabled && state.currentQuestion && state.mode !== 'bouwen') {
     speakDutch(state.currentQuestion.speech);
   }
+});
+
+resetScoresBtn.addEventListener('click', () => {
+  if (!window.confirm('Wil je alle sterren en trofeeën wissen?')) return;
+
+  state.starsByLevel = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  state.streak = 0;
+  localStorage.setItem('nb_stars_by_level', JSON.stringify(state.starsByLevel));
+  updateStatsUI();
+  if (state.mode !== 'bouwen') {
+    renderQuestion();
+  }
+  playTone(330, 0.14, 'triangle');
 });
 
 speakBtn.addEventListener('click', () => {
