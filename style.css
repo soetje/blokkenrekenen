@@ -453,10 +453,17 @@ button {
   transition: all 0.12s ease;
 }
 
+.level-stats {
+display: block;
+font-size: 0.78rem;
+font-weight: 600;
+opacity: 0.9;
+}
+
 .diff-btn.active {
-  background: #3b82f6;
-  color: white;
-  border-color: #2563eb;
+background: #3b82f6;
+color: white;
+border-color: #2563eb;
 }
 
 /* Visual Numberblocks Stage */

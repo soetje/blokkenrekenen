@@ -1,9 +1,14 @@
 // Numberblocks-geïnspireerd rekenspel voor een slimme 5-jarige (rekenniveau ~7 jaar)
 
+function loadStarsByLevel() {
+  const saved = JSON.parse(localStorage.getItem('nb_stars_by_level') || '{}');
+  return { 1: saved[1] || 0, 2: saved[2] || 0, 3: saved[3] || 0, 4: saved[4] || 0 };
+}
+
 const state = {
   mode: 'plusmin', // 'plusmin' | 'aanvullen' | 'keer' | 'delen' | 'bouwen'
   level: 1,        // 1: tot 10, 2: tot 20, 3: tot 50, 4: tot 100
-  stars: Number(localStorage.getItem('nb_stars') || 0),
+  starsByLevel: loadStarsByLevel(),
   streak: 0,
   soundEnabled: true,
   voiceEnabled: false,
@@ -424,11 +429,11 @@ function handleAnswer(selected, btnEl) {
   if (selected === q.answer) {
     state.answered = true;
     btnEl.classList.add('correct');
-    state.stars += 1;
+    state.starsByLevel[state.level] += 1;
     state.streak += 1;
-    localStorage.setItem('nb_stars', String(state.stars));
+    localStorage.setItem('nb_stars_by_level', JSON.stringify(state.starsByLevel));
     updateStatsUI();
-    if (state.stars % STARS_PER_REWARD === 0) {
+    if (state.starsByLevel[state.level] % STARS_PER_REWARD === 0) {
       showRewardPopup();
       launchConfetti();
     }
@@ -480,14 +485,22 @@ function handleAnswer(selected, btnEl) {
 const STARS_PER_REWARD = 10;
 
 function updateStatsUI() {
-
-  const inReward = state.stars % STARS_PER_REWARD;
-  const rewardReached = state.stars > 0 && inReward === 0;
+  const stars = state.starsByLevel[state.level];
+  const inReward = stars % STARS_PER_REWARD;
+  const rewardReached = stars > 0 && inReward === 0;
   progressFill.style.width = `${rewardReached ? 100 : (inReward / STARS_PER_REWARD) * 100}%`;
   progressText.textContent = rewardReached
     ? '🎉 Beloning gehaald!'
     : `Nog ${STARS_PER_REWARD - inReward} sterren voor een beloning`;
-  rewardCountEl.textContent = `🏆 ${Math.floor(state.stars / STARS_PER_REWARD)}`;
+
+  const totalTrophies = Object.values(state.starsByLevel)
+    .reduce((sum, s) => sum + Math.floor(s / STARS_PER_REWARD), 0);
+  rewardCountEl.textContent = `🏆 ${totalTrophies}`;
+
+  document.querySelectorAll('[data-level-stats]').forEach((el) => {
+    const s = state.starsByLevel[el.dataset.levelStats];
+    el.textContent = `⭐ ${s} · 🏆 ${Math.floor(s / STARS_PER_REWARD)}`;
+  });
 }
 
 function showRewardPopup() {
@@ -533,6 +546,7 @@ diffButtons.forEach((btn) => {
     diffButtons.forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
     state.level = Number(btn.dataset.level);
+    updateStatsUI();
     renderQuestion();
   });
 });
