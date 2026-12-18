@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BlokkenRekenen - Numberblocks Avontuur!</title>
+  <title>BlokkenRekenen</title>
   <meta name="theme-color" content="#7dd3fc" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="BlokkenRekenen" />
@@ -44,7 +44,12 @@
   </header>
 
   <div class="layout">
-  <nav class="mode-nav" aria-label="Spelstanden">
+  <div class="menu" id="menu">
+  <button class="menu-toggle" id="menu-toggle" aria-expanded="true" aria-controls="mode-nav">
+    <span>🎮 Spellen</span>
+    <span class="menu-arrow" aria-hidden="true">▾</span>
+  </button>
+  <nav id="mode-nav" class="mode-nav" aria-label="Spelstanden">
     <button class="mode-btn active" data-mode="plusmin">
       <span class="mode-icon">➕➖</span>
       <span>Plus &amp; Min</span>
@@ -70,6 +75,7 @@
       <span>Blokken Bouwen</span>
     </button>
   </nav>
+  </div>
 
   <div class="content">
   <div class="progress-wrap">
@@ -102,7 +108,7 @@
       </div>
 
       <div id="visual-stage" class="visual-stage">
-        <!-- Hier komen de Numberblocks-achtige figuren -->
+        <!-- Hier komen de blokkenfiguren -->
       </div>
 
       <div id="question-box" class="question-box">

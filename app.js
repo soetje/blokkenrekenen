@@ -1,4 +1,4 @@
-// Numberblocks-geïnspireerd rekenspel voor een slimme 5-jarige (rekenniveau ~7 jaar)
+// BlokkenRekenen: rekenspel voor een slimme 5-jarige (rekenniveau ~7 jaar)
 
 function loadStarsByLevel() {
   const saved = JSON.parse(localStorage.getItem('nb_stars_by_level') || '{}');
@@ -17,7 +17,7 @@ const state = {
   buildNumber: 5,
 };
 
-// Authentieke Numberblocks-kleuren voor 1 t/m 10 (en hergebruik/combinaties daarboven)
+// Kleuren voor 1 t/m 10 (en hergebruik/combinaties daarboven)
 const BLOCK_COLORS = {
   1: '#ef4444', // Rood
   2: '#f97316', // Oranje
@@ -56,6 +56,8 @@ const rewardPopupEl = document.getElementById('reward-popup');
 let rewardPopupTimer = null;
 const buildCharacterEl = document.getElementById('build-character');
 const buildNumberEl = document.getElementById('build-number');
+const menuEl = document.getElementById('menu');
+const menuToggleBtn = document.getElementById('menu-toggle');
 
 // Geluid via Web Audio API (werkt altijd offline)
 let audioCtx = null;
@@ -146,8 +148,8 @@ function getBlockStyle(n, index) {
   return { background: BLOCK_COLORS[n] || '#3b82f6' };
 }
 
-// Bouw een Numberblock-figuur als DOM-element
-function createNumberblockElement(n, compact = false) {
+// Bouw een blokkenfiguur als DOM-element
+function createBlockFigure(n, compact = false) {
   const wrapper = document.createElement('div');
   wrapper.className = 'nb-character';
 
@@ -380,12 +382,12 @@ function renderQuestion() {
 
   questionTextEl.textContent = q.text;
 
-  // Teken de Numberblocks
+  // Teken de blokkenfiguren
   visualStage.innerHTML = '';
   const compact = q.visuals.length > 3 || state.level >= 3;
   q.visuals.forEach((item) => {
     if (item.type === 'block') {
-      visualStage.appendChild(createNumberblockElement(item.value, compact));
+      visualStage.appendChild(createBlockFigure(item.value, compact));
     } else if (item.type === 'mystery') {
       visualStage.appendChild(createMysteryBlock());
     } else if (item.type === 'baskets') {
@@ -449,11 +451,11 @@ function handleAnswer(selected, btnEl) {
     playSuccessSound();
     launchConfetti();
 
-    // Vul mandjes bij delen en laat alle Numberblocks vrolijk springen
+    // Vul mandjes bij delen en laat alle blokkenfiguren vrolijk springen
     if (state.mode === 'delen') {
       visualStage.querySelectorAll('.nb-share-basket').forEach((basket) => {
         basket.innerHTML = '';
-        basket.appendChild(createNumberblockElement(q.answer, true));
+        basket.appendChild(createBlockFigure(q.answer, true));
       });
     }
     visualStage.querySelectorAll('.nb-character').forEach((el) => el.classList.add('celebrate'));
@@ -537,7 +539,7 @@ function renderBuildCharacter() {
   const n = state.buildNumber;
   buildNumberEl.textContent = n;
   buildCharacterEl.innerHTML = '';
-  buildCharacterEl.appendChild(createNumberblockElement(n, false));
+  buildCharacterEl.appendChild(createBlockFigure(n, false));
   if (state.voiceEnabled) {
     speakDutch(String(n));
   }
@@ -608,6 +610,11 @@ document.querySelectorAll('.preset-btn').forEach((btn) => {
     playTone(620, 0.12, 'triangle');
     renderBuildCharacter();
   });
+});
+
+menuToggleBtn.addEventListener('click', () => {
+  const closed = menuEl.classList.toggle('closed');
+  menuToggleBtn.setAttribute('aria-expanded', String(!closed));
 });
 
 // Start
