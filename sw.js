@@ -1,9 +1,11 @@
-const CACHE_NAME = 'blokkenrekenen-v56';
+const CACHE_NAME = 'blokkenrekenen-v57';
 const APP_SHELL = ['./', 'index.html', 'style.css', 'app.js', 'werkbladen.js', 'vendor/jspdf.umd.min.js', 'icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(
+      APP_SHELL.map((url) => new Request(url, { cache: 'reload' }))
+    ))
   );
   self.skipWaiting();
 });
@@ -24,10 +26,12 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        if (response.ok) {
+          const copy = response.clone();
+          event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)));
+        }
         return response;
       })
       .catch(() => caches.match(event.request).then((cached) => cached || caches.match('index.html')))

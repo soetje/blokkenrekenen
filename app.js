@@ -3,18 +3,18 @@
 const LEVEL_MAX = { 1: 20, 2: 50, 3: 100 };
 const savedLevel = Number(localStorage.getItem('nb_global_level'));
 const state = {
-  mode: 'plusmin', // Rekenspel, bouwspel of een begeleide activiteit
+  mode: 'plusmin',
   level: Object.prototype.hasOwnProperty.call(LEVEL_MAX, savedLevel) ? savedLevel : 1,
   soundEnabled: true,
   voiceEnabled: false,
   currentQuestion: null,
+  fillAssignments: [],
+  lastFillOperation: null,
   answered: false,
   attempts: 0,
   modelJoined: false,
   modelRemoved: [],
-  modelAdded: 0,
   divisionCounts: [],
-  buildNumber: 5,
   splitTotal: 5,
   splitLeft: 0,
   splitRight: 0,
@@ -24,8 +24,6 @@ const state = {
   splitTenFound: [],
   splitFeedback: '',
   splitSolved: false,
-  splitOperation: null,
-  splitProblem: null,
   numberTarget: randInt(1, 10),
   numberDice: [],
   numberPhase: 'look',
@@ -74,6 +72,11 @@ const RAINBOW_COLORS = [
   '#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7'
 ];
 const ACTIVITY_MODES = ['splits', 'getalbeeld', 'patronen', 'schat', 'winkel'];
+const SPLIT_TITLES = {
+  tens: 'Blokken van 10',
+  'make-ten': 'Maak een getal',
+  missing: 'Ontbrekend deel',
+};
 
 // DOM-elementen
 const soundToggleBtn = document.getElementById('sound-toggle');
@@ -82,7 +85,6 @@ const voiceStatus = document.getElementById('voice-status');
 const modeButtons = document.querySelectorAll('.mode-btn');
 const diffButtons = document.querySelectorAll('.diff-btn[data-level]');
 const quizView = document.getElementById('quiz-view');
-const buildView = document.getElementById('build-view');
 const activityView = document.getElementById('activity-view');
 const visualStage = document.getElementById('visual-stage');
 const actionStage = document.getElementById('action-stage');
@@ -92,8 +94,6 @@ const speakBtn = document.getElementById('speak-btn');
 const feedbackBanner = document.getElementById('feedback-banner');
 const answersGrid = document.getElementById('answers-grid');
 const nextQuestionBtn = document.getElementById('next-question');
-const buildCharacterEl = document.getElementById('build-character');
-const buildNumberEl = document.getElementById('build-number');
 const menuEl = document.getElementById('menu');
 const menuToggleBtn = document.getElementById('menu-toggle');
 
@@ -349,6 +349,23 @@ const KEER_TABLES_PER_LEVEL = {
   3: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
 };
 
+function nextFillAssignment() {
+  if (state.fillAssignments.length === 0) {
+    const operations = ['plus', 'min', 'keer', 'delen'];
+    const positions = Object.fromEntries(operations.map((operation) => [operation, shuffle([0, 1, 2])]));
+    let previous = state.lastFillOperation;
+    for (let round = 0; round < 3; round++) {
+      const order = shuffle(operations);
+      if (order[0] === previous) [order[0], order[1]] = [order[1], order[0]];
+      order.forEach((operation) => state.fillAssignments.push({ operation, position: positions[operation].pop() }));
+      previous = order[order.length - 1];
+    }
+  }
+  const assignment = state.fillAssignments.shift();
+  state.lastFillOperation = assignment.operation;
+  return assignment;
+}
+
 function generateQuestion() {
   const lvl = state.level;
   const maxSum = LEVEL_MAX[lvl];
@@ -397,24 +414,54 @@ function generateQuestion() {
   }
 
   if (state.mode === 'aanvullen') {
-    const target = randInt(1, maxSum / 10) * 10;
-    const a = randInt(1, target - 1);
-    const ans = target - a;
+    const { operation, position } = nextFillAssignment();
+    let a;
+    let b;
+    let result;
+    if (operation === 'plus') {
+      a = randInt(1, maxSum - 1);
+      b = randInt(1, maxSum - a);
+      result = a + b;
+    } else if (operation === 'min') {
+      a = randInt(2, maxSum);
+      b = randInt(1, a - 1);
+      result = a - b;
+    } else if (operation === 'keer') {
+      const tables = KEER_TABLES_PER_LEVEL[lvl];
+      b = tables[randInt(0, tables.length - 1)];
+      a = randInt(1, Math.min(10, Math.floor(maxSum / b)));
+      result = a * b;
+    } else {
+      const divisors = lvl === 1 ? [2, 5] : lvl === 2 ? [2, 5, 10] : [2, 3, 4, 5, 6, 7, 8, 9, 10];
+      b = divisors[randInt(0, divisors.length - 1)];
+      result = randInt(1, Math.min(10, Math.floor(maxSum / b)));
+      a = b * result;
+    }
+    const symbols = { plus: '+', min: '−', keer: '×', delen: '÷' };
+    const spoken = { plus: 'plus', min: 'min', keer: 'keer', delen: 'gedeeld door' };
+    const hints = {
+      plus: [`Welk getal tel je bij ${b} op om ${result} te krijgen?`, `Welk getal tel je bij ${a} op om ${result} te krijgen?`, `Tel ${a} en ${b} bij elkaar op.`],
+      min: [`Welk getal blijft ${result} als je er ${b} afhaalt?`, `Hoeveel haal je van ${a} af om ${result} over te houden?`, `Haal ${b} van ${a} af.`],
+      keer: [`Hoeveel groepjes van ${b} zijn samen ${result}?`, `Hoeveel zit er in elk van de ${a} gelijke groepjes als het samen ${result} is?`, `Maak ${a} gelijke groepjes van ${b}. Hoeveel is dat samen?`],
+      delen: [`Hoeveel zijn ${b} gelijke groepjes van ${result} samen?`, `In hoeveel groepjes van ${result} kun je ${a} verdelen?`, `Verdeel ${a} eerlijk over ${b} groepjes.`],
+    };
+    const values = [a, b, result];
+    const displayed = values.map((value, index) => index === position ? '?' : value);
     return {
-      text: `${a} + ? = ${target}`,
-      speech: `${a} plus hoeveel is ${target}?`,
-      answer: ans,
-      startAmount: a,
-      target,
-      hint: `Je hebt ${a}. Hoeveel blokjes heb je nog nodig om ${target} te maken?`,
+      text: `${displayed[0]} ${symbols[operation]} ${displayed[1]} = ${displayed[2]}`,
+      speech: `${displayed[0] === '?' ? 'Welk getal' : displayed[0]} ${spoken[operation]} ${displayed[1] === '?' ? 'welk getal' : displayed[1]} is ${displayed[2] === '?' ? 'welk getal' : displayed[2]}?`,
+      answer: values[position],
+      operation,
+      position,
+      hint: hints[operation][position],
       visuals: [
-        { type: 'block', value: a },
-        { type: 'op', value: '+' },
-        { type: 'mystery' },
+        position === 0 ? { type: 'mystery' } : { type: 'block', value: a },
+        { type: 'op', value: symbols[operation] },
+        position === 1 ? { type: 'mystery' } : { type: 'block', value: b },
         { type: 'op', value: '=' },
-        { type: 'block', value: target },
+        position === 2 ? { type: 'mystery' } : { type: 'block', value: result },
       ],
-      maxOption: target,
+      maxOption: maxSum,
     };
   }
 
@@ -469,8 +516,7 @@ function createCounterTokens(count, className = '') {
 
 function renderActionModel(q) {
   actionStage.innerHTML = '';
-  const hasActionModel = (state.mode === 'aanvullen' && state.level <= 2) ||
-    (state.mode === 'plusmin' && state.level === 1);
+  const hasActionModel = state.mode === 'plusmin' && state.level === 1;
   actionStage.classList.toggle('hidden', !hasActionModel);
   if (!hasActionModel) return;
 
@@ -544,46 +590,6 @@ function renderActionModel(q) {
     return;
   }
 
-  instruction.textContent = `Je hebt ${q.startAmount}. Vul aan tot ${q.target}.`;
-  const trays = document.createElement('div');
-  trays.className = 'action-model-trays';
-  const startTray = document.createElement('div');
-  startTray.className = 'action-model-tray';
-  startTray.setAttribute('aria-label', `Startgroep met ${q.startAmount} blokjes`);
-  startTray.appendChild(createCounterTokens(q.startAmount, 'counter-a'));
-  const addedTray = document.createElement('div');
-  addedTray.className = 'action-model-tray';
-  addedTray.setAttribute('aria-label', `Erbij gelegde blokjes: ${state.modelAdded}`);
-  addedTray.appendChild(createCounterTokens(state.modelAdded, 'counter-b'));
-  trays.append(startTray, addedTray);
-  actionStage.appendChild(trays);
-
-  const controls = document.createElement('div');
-  controls.className = 'model-counter-controls';
-  const removeButton = document.createElement('button');
-  removeButton.className = 'model-action-btn';
-  removeButton.type = 'button';
-  removeButton.textContent = '− 1 blokje';
-  removeButton.disabled = state.modelAdded === 0;
-  removeButton.addEventListener('click', () => {
-    state.modelAdded = Math.max(0, state.modelAdded - 1);
-    renderActionModel(q);
-  });
-  const addButton = document.createElement('button');
-  addButton.className = 'model-action-btn';
-  addButton.type = 'button';
-  addButton.textContent = '+ 1 blokje';
-  addButton.disabled = state.modelAdded >= q.answer;
-  addButton.addEventListener('click', () => {
-    state.modelAdded = Math.min(q.answer, state.modelAdded + 1);
-    renderActionModel(q);
-  });
-  controls.append(removeButton, addButton);
-  actionStage.appendChild(controls);
-  const status = document.createElement('p');
-  status.className = 'action-model-status';
-  status.textContent = `Erbij gelegd: ${state.modelAdded}.`;
-  actionStage.appendChild(status);
 }
 
 function renderDivisionWorkbench(q) {
@@ -704,7 +710,6 @@ function renderQuestion() {
   state.attempts = 0;
   state.modelJoined = false;
   state.modelRemoved = [];
-  state.modelAdded = 0;
   state.currentQuestion = generateQuestion();
   const q = state.currentQuestion;
 
@@ -803,18 +808,6 @@ function handleAnswer(selected, btnEl) {
         ? 'Neem rustig de tijd en kijk nog eens naar de som.'
         : 'Neem rustig de tijd en kijk nog eens naar de voorstelling.';
     feedbackBanner.className = 'feedback-banner hint';
-  }
-}
-
-// Vrij bouwen modus
-function renderBuildCharacter() {
-  const n = state.buildNumber;
-  buildNumberEl.textContent = n;
-  buildCharacterEl.innerHTML = '';
-  buildCharacterEl.setAttribute('aria-label', `Blokkenvriend met ${n} ${n === 1 ? 'blokje' : 'blokjes'}`);
-  buildCharacterEl.appendChild(createBlockFigure(n, false));
-  if (state.voiceEnabled) {
-    speakDutch(String(n));
   }
 }
 
@@ -1032,13 +1025,15 @@ function getActivitySpeech() {
       return `Maak het getal ${state.splitTotal} met blokken van tien en losse blokjes.`;
     }
     if (state.splitVariant === 'make-ten') {
-      return `Zoek drie paren van twee kaartjes. Elk paar maakt samen ${state.splitTotal} blokjes.`;
+      return state.level === 1
+        ? `Zoek drie paren van twee kaartjes. Elk paar maakt samen ${state.splitTotal} blokjes.`
+        : `Zoek drie paren van twee kaartjes. Elk paar maakt samen ${state.splitTotal}.`;
     }
     if (state.splitVariant === 'missing') {
+      if (state.level > 1) return `Samen is het ${state.splitTotal}. Het bekende deel is ${state.splitLeft}. Welk getal ontbreekt?`;
       const known = state.splitLeft === 1 ? '1 blokje ligt' : `${state.splitLeft} blokjes liggen`;
       return `Er zijn ${state.splitTotal} blokjes samen. ${known} al in het bakje. Hoeveel ontbreken er?`;
     }
-    return getPartsInstruction();
   }
   if (state.mode === 'getalbeeld') {
     return state.numberPhase === 'answer'
@@ -1069,8 +1064,6 @@ function startSplitRound(variant = state.splitVariant) {
 
   if (variant === 'tens') {
     state.splitTotal = randInt(10, LEVEL_MAX[state.level]);
-  } else if (variant === 'parts') {
-    startPartsProblem();
   } else if (variant === 'make-ten') {
     const minTarget = state.level === 1 ? 6 : state.level === 2 ? 11 : 21;
     const targets = Array.from({ length: LEVEL_MAX[state.level] - minTarget + 1 }, (_, index) => index + minTarget).filter((target) => target !== previousTarget);
@@ -1087,33 +1080,8 @@ function startSplitRound(variant = state.splitVariant) {
   }
 }
 
-function startPartsProblem() {
-  const operations = ['add', 'multiply', 'divide'];
-  const operation = operations[randInt(0, operations.length - 1)];
-  const maxPart = Math.floor(LEVEL_MAX[state.level] / 2);
-  const a = randInt(2, maxPart);
-  const b = operation === 'add' ? randInt(2, LEVEL_MAX[state.level] - a) : a;
-  const answer = operation === 'add' ? a + b : operation === 'multiply' ? 2 * a : a;
-  state.splitOperation = operation;
-  state.splitProblem = { a, b, answer, ready: false, options: partsAnswerOptions(answer) };
-  state.splitLeft = 0;
-  state.splitRight = 0;
-  state.splitFeedback = '';
-  state.splitSolved = false;
-}
-
-function partsAnswerOptions(answer) {
-  return generateOptions(answer, Math.max(0, answer - 2), Math.min(LEVEL_MAX[state.level], answer + 2));
-}
-
-function getPartsInstruction() {
-  const problem = state.splitProblem;
-  if (state.splitOperation === 'add') return `In het ene bakje liggen ${problem.a} blokjes en in het andere ${problem.b}. Hoeveel zijn het er samen?`;
-  if (state.splitOperation === 'multiply') return `Er zijn 2 bakjes met elk ${problem.a} blokjes. Hoeveel blokjes zijn het samen?`;
-  return `Verdeel ${problem.a * 2} blokjes eerlijk over 2 bakjes. Hoeveel liggen er dan in elk bakje?`;
-}
-
 function renderSplitActivity() {
+  const numbersOnly = state.level > 1;
   const tokens = (count) => {
     const tens = count > 20 ? Math.floor(count / 10) : 0;
     const units = count - tens * 10;
@@ -1123,13 +1091,6 @@ function renderSplitActivity() {
   const feedback = state.splitFeedback
     ? `<div class="activity-feedback${state.splitSolved ? ' success' : ''}" aria-live="polite">${state.splitFeedback}</div>`
     : '';
-  const variantTabs = `
-    <div class="split-variant-tabs" role="group" aria-label="Kies een splitsopdracht">
-      <button class="split-variant-btn${state.splitVariant === 'tens' ? ' active' : ''}" data-action="split-variant" data-variant="tens" aria-pressed="${state.splitVariant === 'tens'}">Blokken van 10</button>
-      <button class="split-variant-btn${state.splitVariant === 'parts' ? ' active' : ''}" data-action="split-variant" data-variant="parts" aria-pressed="${state.splitVariant === 'parts'}">Rekenen met bakjes</button>
-      <button class="split-variant-btn${state.splitVariant === 'make-ten' ? ' active' : ''}" data-action="split-variant" data-variant="make-ten" aria-pressed="${state.splitVariant === 'make-ten'}">Maak een getal</button>
-      <button class="split-variant-btn${state.splitVariant === 'missing' ? ' active' : ''}" data-action="split-variant" data-variant="missing" aria-pressed="${state.splitVariant === 'missing'}">Ontbrekend deel</button>
-    </div>`;
   let instruction = '';
   let activity = '';
   let controls = '';
@@ -1166,44 +1127,6 @@ function renderSplitActivity() {
     controls = state.splitSolved
       ? '<button class="primary-btn" data-action="split-next">Volgend getal</button>'
       : '<button class="primary-btn" data-action="split-check">Klaar</button>';
-  } else if (state.splitVariant === 'parts') {
-    const problem = state.splitProblem;
-    const operation = state.splitOperation;
-    instruction = getPartsInstruction();
-    const bin = (label, count) => `<div class="split-bin"><div class="split-bin-label">${label} <strong>${count}</strong></div><div class="split-bin-tokens" aria-label="${count} blokjes">${tokens(count)}</div></div>`;
-    let workspace = '';
-    let question = '';
-    if (operation === 'add' || operation === 'multiply') {
-      workspace = `<div class="split-bins">${bin('Bakje 1', problem.a)}${bin('Bakje 2', problem.b)}</div>`;
-      question = 'Hoeveel blokjes zijn er samen?';
-    } else {
-      const remaining = problem.a * 2 - state.splitLeft - state.splitRight;
-      workspace = `<p class="split-whole-label">Nog te verdelen: ${remaining}</p>
-        <div class="split-pool" aria-label="${remaining} blokjes nog te verdelen">${tokens(remaining) || '<span class="pool-empty">Alle blokjes zijn verdeeld</span>'}</div>
-        <div class="split-bins">${[1, 2].map((part) => {
-          const value = part === 1 ? state.splitLeft : state.splitRight;
-          const side = part === 1 ? 'left' : 'right';
-          return `<div class="split-bin"><div class="split-bin-label">Bakje ${part} <strong>${value}</strong></div>
-            <div class="split-bin-tokens" aria-label="${value} blokjes">${tokens(value) || '<span class="pool-empty">Leeg</span>'}</div>
-            <div class="activity-step-controls">
-              ${state.level > 1 ? `<button class="activity-step" data-action="split-${side}-remove-ten" aria-label="Haal tien blokjes uit bakje ${part}" ${value < 10 || state.splitSolved ? 'disabled' : ''}>− 10</button>` : ''}
-              <button class="activity-step" data-action="split-${side}-remove" aria-label="Haal een blokje uit bakje ${part}" ${value === 0 || state.splitSolved ? 'disabled' : ''}>− 1</button>
-              <button class="activity-step" data-action="split-${side}-add" aria-label="Doe een blokje in bakje ${part}" ${remaining === 0 || state.splitSolved ? 'disabled' : ''}>+ 1</button>
-              ${state.level > 1 ? `<button class="activity-step" data-action="split-${side}-add-ten" aria-label="Doe tien blokjes in bakje ${part}" ${remaining < 10 || state.splitSolved ? 'disabled' : ''}>+ 10</button>` : ''}
-            </div></div>`;
-        }).join('')}</div>`;
-      question = problem.ready ? 'Hoeveel blokjes liggen er in elk bakje?' : '';
-      if (!problem.ready && !state.splitSolved) controls = '<button class="primary-btn" data-action="parts-check-bins">Controleer de bakjes</button>';
-    }
-    const equation = operation === 'add' ? `${problem.a} + ${problem.b} = ${problem.answer}`
-      : operation === 'multiply' ? `2 × ${problem.a} = ${problem.answer}`
-        : `${problem.a * 2} ÷ 2 = ${problem.answer}`;
-    activity = `${workspace}
-      ${state.splitSolved ? `<p class="split-equation">${equation}</p>` : question ? `<p class="split-whole-label">${question}</p>
-        <div class="parts-options" role="group" aria-label="${question}">${problem.options.map((option) => `<button class="answer-btn" data-action="parts-answer" data-answer="${option}">${option}</button>`).join('')}</div>` : ''}
-      ${state.splitSolved && operation === 'multiply' ? `<p class="split-equation">${problem.a} + ${problem.a} = ${problem.answer}</p>` : ''}
-      <p class="activity-hint">Je kunt ook echte blokjes en bakjes gebruiken. Vertel hoe je het hebt ontdekt.</p>`;
-    if (state.splitSolved) controls = '<button class="primary-btn" data-action="split-next">Volgende uitdaging</button>';
   } else if (state.splitVariant === 'make-ten') {
     instruction = getActivitySpeech();
     const selected = new Set(state.splitTenSelections);
@@ -1211,15 +1134,15 @@ function renderSplitActivity() {
       const isSelected = selected.has(index);
       const pairIndex = state.splitTenFound.findIndex((pair) => pair.includes(index));
       const isFound = pairIndex !== -1;
-      return `<button class="make-ten-card${isSelected ? ' selected' : ''}${isFound ? ` found-pair-${pairIndex + 1}` : ''}" data-action="split-ten-card" data-card="${index}" aria-label="Kaart ${index + 1}: ${value} ${value === 1 ? 'blokje' : 'blokjes'}${isFound ? `, paar ${pairIndex + 1} gevonden` : ''}" aria-pressed="${isSelected || isFound}" ${isFound || state.splitSolved || (!isSelected && selected.size >= 2) ? 'disabled' : ''}>
-        <strong aria-hidden="true">${value}</strong><span class="make-ten-card-tokens" aria-hidden="true">${tokens(value)}</span><span class="make-ten-card-state" aria-hidden="true">${isFound ? `✓ Paar ${pairIndex + 1}` : isSelected ? '✓ Gekozen' : 'Kies'}</span>
+      return `<button class="make-ten-card${isSelected ? ' selected' : ''}${isFound ? ` found-pair-${pairIndex + 1}` : ''}" data-action="split-ten-card" data-card="${index}" aria-label="Kaart ${index + 1}: ${value}${numbersOnly ? '' : ` ${value === 1 ? 'blokje' : 'blokjes'}`}${isFound ? `, paar ${pairIndex + 1} gevonden` : ''}" aria-pressed="${isSelected || isFound}" ${isFound || state.splitSolved || (!isSelected && selected.size >= 2) ? 'disabled' : ''}>
+        <strong aria-hidden="true">${value}</strong>${numbersOnly ? '' : `<span class="make-ten-card-tokens" aria-hidden="true">${tokens(value)}</span>`}<span class="make-ten-card-state" aria-hidden="true">${isFound ? `✓ Paar ${pairIndex + 1}` : isSelected ? '✓ Gekozen' : 'Kies'}</span>
       </button>`;
     }).join('');
     activity = `<div class="split-number-card make-target">
         <span>Maak samen</span><strong>${state.splitTotal}</strong>
-        <div class="make-target-tokens" role="img" aria-label="${state.splitTotal} blokjes">${tokens(state.splitTotal)}</div>
+        ${numbersOnly ? '' : `<div class="make-target-tokens" role="img" aria-label="${state.splitTotal} blokjes">${tokens(state.splitTotal)}</div>`}
       </div>
-      <div class="make-ten-cards" role="group" aria-label="Kies kaartjes met blokjes">${cards}</div>
+      <div class="make-ten-cards" role="group" aria-label="${numbersOnly ? 'Kies kaartjes met getallen' : 'Kies kaartjes met blokjes'}">${cards}</div>
       <p class="split-whole-label" ${state.splitSolved ? 'tabindex="-1" data-make-summary' : ''}>${state.splitTenFound.length} van de 3 paren gevonden</p>
       ${state.splitTenFound.length ? `<p class="activity-hint">Al gevonden: ${state.splitTenFound.map((pair, index) => `paar ${index + 1}: ${pair.map((card) => state.splitTenCards[card]).join(' + ')} = ${state.splitTotal}`).join('; ')}.</p>` : ''}
       <p class="activity-hint">${state.splitSolved ? 'De volgende puzzel komt zo.' : 'Tik op twee kaartjes. Tik nog eens op een gekozen kaartje om het weg te halen.'}</p>`;
@@ -1228,17 +1151,17 @@ function renderSplitActivity() {
     activity = `
       ${state.splitSolved ? '' : `<p class="split-whole-label">${state.splitRight === 0 ? 'Hoeveel ontbreken er?' : 'Klopt dit?'}</p>`}
       <div class="missing-part-equation">
-        <div class="missing-part-card"><span>Samen</span><strong>${state.splitTotal}</strong><div class="missing-part-tokens">${tokens(state.splitTotal)}</div></div>
+        <div class="missing-part-card"><span>Samen</span><strong>${state.splitTotal}</strong>${numbersOnly ? '' : `<div class="missing-part-tokens">${tokens(state.splitTotal)}</div>`}</div>
         <span class="missing-part-symbol">=</span>
-        <div class="missing-part-card"><span>Bekend</span><strong>${state.splitLeft}</strong><div class="missing-part-tokens">${tokens(state.splitLeft)}</div></div>
+        <div class="missing-part-card"><span>Bekend</span><strong>${state.splitLeft}</strong>${numbersOnly ? '' : `<div class="missing-part-tokens">${tokens(state.splitLeft)}</div>`}</div>
         <span class="missing-part-symbol">+</span>
-        <div class="missing-part-card"><span>Ontbreekt</span><strong${state.splitRight === 0 ? ' aria-label="Nog onbekend"' : ''}>${state.splitRight === 0 ? '?' : state.splitRight}</strong><div class="missing-part-tokens">${tokens(state.splitRight)}</div></div>
+        <div class="missing-part-card"><span>Ontbreekt</span><strong${state.splitRight === 0 ? ' aria-label="Nog onbekend"' : ''}>${state.splitRight === 0 ? '?' : state.splitRight}</strong>${numbersOnly ? '' : `<div class="missing-part-tokens">${tokens(state.splitRight)}</div>`}</div>
       </div>
       <div class="activity-step-controls">
-        ${state.level > 1 ? `<button class="activity-step" data-action="split-missing-remove-ten" aria-label="Tien blokjes minder" ${state.splitRight < 10 || state.splitSolved ? 'disabled' : ''}>− 10</button>` : ''}
-        <button class="activity-step" data-action="split-missing-remove" aria-label="Een blokje minder" ${state.splitRight === 0 || state.splitSolved ? 'disabled' : ''}>− 1</button>
-        <button class="activity-step" data-action="split-missing-add" aria-label="Een blokje meer" ${state.splitLeft + state.splitRight >= LEVEL_MAX[state.level] || state.splitSolved ? 'disabled' : ''}>+ 1</button>
-        ${state.level > 1 ? `<button class="activity-step" data-action="split-missing-add-ten" aria-label="Tien blokjes erbij" ${state.splitLeft + state.splitRight + 10 > LEVEL_MAX[state.level] || state.splitSolved ? 'disabled' : ''}>+ 10</button>` : ''}
+        ${numbersOnly ? `<button class="activity-step" data-action="split-missing-remove-ten" aria-label="10 minder" ${state.splitRight < 10 || state.splitSolved ? 'disabled' : ''}>− 10</button>` : ''}
+        <button class="activity-step" data-action="split-missing-remove" aria-label="${numbersOnly ? '1 minder' : 'Een blokje minder'}" ${state.splitRight === 0 || state.splitSolved ? 'disabled' : ''}>− 1</button>
+        <button class="activity-step" data-action="split-missing-add" aria-label="${numbersOnly ? '1 erbij' : 'Een blokje meer'}" ${state.splitLeft + state.splitRight >= LEVEL_MAX[state.level] || state.splitSolved ? 'disabled' : ''}>+ 1</button>
+        ${numbersOnly ? `<button class="activity-step" data-action="split-missing-add-ten" aria-label="10 erbij" ${state.splitLeft + state.splitRight + 10 > LEVEL_MAX[state.level] || state.splitSolved ? 'disabled' : ''}>+ 10</button>` : ''}
       </div>`;
     controls = state.splitSolved
       ? '<button class="primary-btn" data-action="split-next">Volgend voorbeeld</button>'
@@ -1246,8 +1169,7 @@ function renderSplitActivity() {
   }
 
   activityView.innerHTML = `
-    <h2 class="activity-title">Splitsen</h2>
-    ${variantTabs}
+    <h2 class="activity-title">${SPLIT_TITLES[state.splitVariant]}</h2>
     <p class="activity-instruction">${instruction} <button class="speak-btn activity-speak" data-action="activity-speak" aria-label="Lees de opdracht voor">🔈</button></p>
     <div class="split-activity-body">${activity}</div>
     ${feedback}
@@ -1423,44 +1345,7 @@ activityView.addEventListener('click', (event) => {
     speakDutch(getActivitySpeech());
     return;
   }
-  if (action === 'split-variant') {
-    const variant = button.dataset.variant;
-    if (!['tens', 'parts', 'make-ten', 'missing'].includes(variant)) return;
-    startSplitRound(variant);
-    renderActivity(`[data-action="split-variant"][data-variant="${variant}"]`);
-    return;
-  } else if (action === 'parts-check-bins' && state.splitVariant === 'parts' && state.splitOperation === 'divide' && !state.splitSolved) {
-    const remaining = state.splitProblem.a * 2 - state.splitLeft - state.splitRight;
-    if (remaining > 0) {
-      state.splitFeedback = `Er liggen nog ${remaining} blokjes buiten de bakjes. Verdeel eerst alle blokjes.`;
-    } else if (state.splitLeft !== state.splitRight) {
-      state.splitFeedback = 'Kijk naar de bakjes. Hoe kun je zorgen dat er in allebei evenveel liggen?';
-    } else {
-      state.splitProblem.ready = true;
-      state.splitFeedback = 'In beide bakjes liggen evenveel blokjes. Hoeveel zijn dat er per bakje?';
-    }
-    renderActivity(state.splitProblem.ready ? 'parts-answer' : action);
-    return;
-  } else if (action === 'parts-answer' && state.splitVariant === 'parts' && !state.splitSolved) {
-    const problem = state.splitProblem;
-    const selected = Number(button.dataset.answer);
-    if (state.splitOperation === 'divide' && !problem.ready) return;
-    if (selected !== problem.answer) {
-      const hints = {
-        add: 'Tel de blokjes in beide bakjes samen. Je mag beginnen bij het eerste bakje.',
-        multiply: `Tel twee groepjes van ${problem.a}. Je kunt ook eerst ${problem.a} zeggen en dan verder tellen.`,
-        divide: 'Tel de blokjes in één bakje. In het andere bakje liggen er evenveel.',
-      };
-      state.splitFeedback = hints[state.splitOperation];
-    } else {
-      state.splitSolved = true;
-      state.splitFeedback = state.splitOperation === 'divide'
-        ? `Goed verdeeld! In elk bakje liggen ${problem.answer} blokjes.`
-        : `Goed! Samen zijn het ${problem.answer} blokjes. Hoe heb je dat ontdekt?`;
-    }
-    renderActivity(state.splitSolved ? 'split-next' : `[data-action="parts-answer"][data-answer="${selected}"]`);
-    return;
-  } else if (action === 'split-tens-add' && state.splitVariant === 'tens' && state.splitLeft * 10 + state.splitRight + 10 <= LEVEL_MAX[state.level] && !state.splitSolved) {
+  if (action === 'split-tens-add' && state.splitVariant === 'tens' && state.splitLeft * 10 + state.splitRight + 10 <= LEVEL_MAX[state.level] && !state.splitSolved) {
     state.splitLeft += 1;
     state.splitFeedback = '';
   } else if (action === 'split-tens-remove' && state.splitVariant === 'tens' && state.splitLeft > 0 && !state.splitSolved) {
@@ -1491,7 +1376,7 @@ activityView.addEventListener('click', (event) => {
         state.splitSolved = state.splitTenFound.length === 3;
         state.splitFeedback = state.splitSolved
           ? 'Goed gedaan! Je hebt alle drie de paren gevonden.'
-          : `Goed! Samen zijn het ${state.splitTotal} blokjes. Zoek nog een paar.`;
+          : state.level > 1 ? `Goed! Samen is het ${state.splitTotal}. Zoek nog een paar.` : `Goed! Samen zijn het ${state.splitTotal} blokjes. Zoek nog een paar.`;
         focus = state.splitSolved ? '[data-make-summary]' : '[data-action="split-ten-card"]:not(:disabled)';
         if (state.splitSolved) {
           splitNextTimer = setTimeout(() => {
@@ -1501,35 +1386,14 @@ activityView.addEventListener('click', (event) => {
           }, 3000);
         }
       } else {
-        state.splitFeedback = `${total <= LEVEL_MAX[state.level] ? `Samen zijn dat ${total} blokjes. Dat is` : 'Samen is dat'} ${total < state.splitTotal ? 'minder' : 'meer'} dan ${state.splitTotal}. Tik op een kaartje om het te ruilen.`;
+        const totalText = total <= LEVEL_MAX[state.level]
+          ? state.level > 1 ? `Samen is dat ${total}. Dat is` : `Samen zijn dat ${total} blokjes. Dat is`
+          : 'Samen is dat';
+        state.splitFeedback = `${totalText} ${total < state.splitTotal ? 'minder' : 'meer'} dan ${state.splitTotal}. Tik op een kaartje om het te ruilen.`;
       }
     }
     renderActivity(focus);
     return;
-  } else if (['split-left-add-ten', 'split-left-remove-ten', 'split-right-add-ten', 'split-right-remove-ten'].includes(action) &&
-      state.level > 1 && state.splitVariant === 'parts' && state.splitOperation === 'divide' && !state.splitSolved) {
-    const side = action.includes('left') ? 'splitLeft' : 'splitRight';
-    const change = action.includes('remove') ? -10 : 10;
-    if (state[side] + change < 0 || state.splitLeft + state.splitRight + change > state.splitProblem.a * 2) return;
-    state[side] += change;
-    state.splitProblem.ready = false;
-    state.splitFeedback = '';
-  } else if (action === 'split-left-add' && state.splitVariant === 'parts' && state.splitOperation === 'divide' && state.splitLeft + state.splitRight < state.splitProblem.a * 2 && !state.splitSolved) {
-    state.splitLeft += 1;
-    state.splitProblem.ready = false;
-    state.splitFeedback = '';
-  } else if (action === 'split-left-remove' && state.splitVariant === 'parts' && state.splitOperation === 'divide' && state.splitLeft > 0 && !state.splitSolved) {
-    state.splitLeft -= 1;
-    state.splitProblem.ready = false;
-    state.splitFeedback = '';
-  } else if (action === 'split-right-add' && state.splitVariant === 'parts' && state.splitOperation === 'divide' && state.splitLeft + state.splitRight < state.splitProblem.a * 2 && !state.splitSolved) {
-    state.splitRight += 1;
-    state.splitProblem.ready = false;
-    state.splitFeedback = '';
-  } else if (action === 'split-right-remove' && state.splitVariant === 'parts' && state.splitOperation === 'divide' && state.splitRight > 0 && !state.splitSolved) {
-    state.splitRight -= 1;
-    state.splitProblem.ready = false;
-    state.splitFeedback = '';
   } else if (action === 'split-missing-add' && state.splitVariant === 'missing' && state.splitLeft + state.splitRight < LEVEL_MAX[state.level] && !state.splitSolved) {
     state.splitRight += 1;
     state.splitFeedback = '';
@@ -1562,9 +1426,10 @@ activityView.addEventListener('click', (event) => {
       state.splitFeedback = `Ja: ${state.splitTotal} is ${state.splitLeft} en ${state.splitRight}.`;
     } else {
       const currentTotal = state.splitLeft + state.splitRight;
+      const currentText = state.level > 1 ? `Samen is het ${currentTotal}.` : `Je hebt samen ${currentTotal} blokjes.`;
       state.splitFeedback = currentTotal > state.splitTotal
-        ? `Je hebt samen ${currentTotal} blokjes. Dat is meer dan ${state.splitTotal}. Haal er een paar weg.`
-        : `Je hebt samen ${currentTotal} blokjes. Hoeveel ontbreken er nog tot ${state.splitTotal}?`;
+        ? `${currentText} Dat is meer dan ${state.splitTotal}. ${state.level > 1 ? 'Maak het getal kleiner.' : 'Haal er een paar weg.'}`
+        : `${currentText} Hoeveel ontbreken er nog tot ${state.splitTotal}?`;
     }
     renderActivity(state.splitSolved ? 'split-next' : action);
     return;
@@ -1572,8 +1437,7 @@ activityView.addEventListener('click', (event) => {
     startSplitRound();
     const focus = state.splitVariant === 'tens' ? 'split-tens-add'
       : state.splitVariant === 'missing' ? 'split-missing-add'
-        : state.splitVariant === 'make-ten' ? 'split-ten-card'
-          : state.splitOperation === 'divide' ? 'split-left-add' : 'parts-answer';
+        : 'split-ten-card';
     renderActivity(focus);
     return;
   } else if (action === 'number-hide') {
@@ -1693,12 +1557,9 @@ function updateLevelControls() {
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
   });
-  document.querySelectorAll('.preset-btn').forEach((button) => {
-    button.classList.toggle('hidden', Number(button.dataset.set) > LEVEL_MAX[state.level]);
-  });
 }
 
-function openCurrentMode(newMode = false) {
+function openCurrentMode(splitVariant) {
   stopSpeech();
   state.lastActivitySpeech = '';
   clearTimeout(splitNextTimer);
@@ -1709,7 +1570,7 @@ function openCurrentMode(newMode = false) {
 
   if (isActivity) {
     if (state.mode === 'splits') {
-      startSplitRound(newMode ? 'tens' : state.splitVariant);
+      startSplitRound(splitVariant || state.splitVariant);
     } else if (state.mode === 'getalbeeld') {
       startNumberRound();
     } else if (state.mode === 'patronen' || state.mode === 'schat') {
@@ -1718,18 +1579,10 @@ function openCurrentMode(newMode = false) {
       startShopRound();
     }
     quizView.classList.add('hidden');
-    buildView.classList.add('hidden');
     activityView.classList.remove('hidden');
     renderActivity();
-  } else if (state.mode === 'bouwen') {
-    activityView.classList.add('hidden');
-    quizView.classList.add('hidden');
-    buildView.classList.remove('hidden');
-    state.buildNumber = Math.min(state.buildNumber, LEVEL_MAX[state.level]);
-    renderBuildCharacter();
   } else {
     activityView.classList.add('hidden');
-    buildView.classList.add('hidden');
     quizView.classList.remove('hidden');
     renderQuestion();
   }
@@ -1737,10 +1590,14 @@ function openCurrentMode(newMode = false) {
 
 modeButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
-    modeButtons.forEach((b) => b.classList.remove('active'));
+    modeButtons.forEach((b) => {
+      b.classList.remove('active');
+      b.removeAttribute('aria-current');
+    });
     btn.classList.add('active');
+    btn.setAttribute('aria-current', 'true');
     state.mode = btn.dataset.mode;
-    openCurrentMode(true);
+    openCurrentMode(btn.dataset.variant);
   });
 });
 
@@ -1771,8 +1628,6 @@ voiceToggleBtn.addEventListener('click', () => {
   } else if (ACTIVITY_MODES.includes(state.mode)) {
     state.lastActivitySpeech = '';
     renderActivity();
-  } else if (state.mode === 'bouwen') {
-    speakDutch(String(state.buildNumber));
   } else if (state.currentQuestion) {
     speakDutch(state.currentQuestion.speech);
   }
@@ -1784,25 +1639,6 @@ speakBtn.addEventListener('click', () => {
   }
 });
 
-
-document.querySelectorAll('.build-action').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const delta = Number(btn.dataset.delta);
-    state.buildNumber = Math.max(1, Math.min(LEVEL_MAX[state.level], state.buildNumber + delta));
-    playTone(delta > 0 ? 540 : 360, 0.1, 'triangle');
-    renderBuildCharacter();
-  });
-});
-
-document.querySelectorAll('.preset-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const value = Number(btn.dataset.set);
-    if (value > LEVEL_MAX[state.level]) return;
-    state.buildNumber = value;
-    playTone(620, 0.12, 'triangle');
-    renderBuildCharacter();
-  });
-});
 
 menuToggleBtn.addEventListener('click', () => {
   const closed = menuEl.classList.toggle('closed');

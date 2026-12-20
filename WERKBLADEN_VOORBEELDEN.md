@@ -23,17 +23,17 @@ De opdrachten hieronder zijn eigen, aanpasbare uitwerkingen van deze uitgangspun
 
 ## 1. Splitsen
 
-**Kern:** een hoeveelheid verdelen over twee vakken, de delen en het totaal met elkaar verbinden en verschillende verdelingen vergelijken. Het zoeken naar alle verdelingen gebeurt met materiaal; de app biedt onder meer willekeurige uitdagingen met twee bakjes rond samenvoegen, gelijke groepjes en eerlijk verdelen. Verdeelvragen met echte voorwerpen maken de deel-geheelrelatie betekenisvol [1][3][8].
+**Kern:** een hoeveelheid verdelen over twee vakken, de delen en het totaal met elkaar verbinden en verschillende verdelingen vergelijken. Het zoeken naar alle verdelingen gebeurt met materiaal; de app biedt onder meer **Ontbrekend deel** en **Maak een getal**. Verdeelvragen met echte voorwerpen maken de deel-geheelrelatie betekenisvol [1][3][8].
 
 ### S1 — Vijf in twee vakken
 
 - **Opdracht aan het kind:** “Verdeel vijf blokjes over de twee vakken. Kun je nog een andere verdeling maken?”
-- **Materiaal:** vijf blokjes of fiches; twee bakjes, cirkels op papier of de vakken in het spel.
+- **Materiaal:** vijf blokjes of fiches; twee bakjes of cirkels op papier.
 - **Vastleggen:** teken de twee vakken en schrijf of dicteer hoeveel er in elk vak liggen.
 - **Begeleidersvraag:** “Hoe weet je dat alle vijf blokjes verdeeld zijn?”
 - **Mogelijke verdelingen:** 1 en 4; 2 en 3. Omwisselen is dezelfde verdeling.
 - **Aanpassen:** begin met vier blokjes; probeer daarna zes of zeven.
-- **In de app:** niet als vrije verdeelopdracht; gebruik hiervoor echte fiches. De app heeft wel een opdracht om blokjes eerlijk over twee bakjes te verdelen.
+- **In de app:** niet als vrije verdeelopdracht; gebruik hiervoor echte fiches. Het spel **Delen** biedt op niveau 1 wel een verdeelhulp.
 
 ### S2 — Zoek alle manieren
 
@@ -64,7 +64,7 @@ De opdrachten hieronder zijn eigen, aanpasbare uitwerkingen van deze uitgangspun
 - **Begeleidersvraag:** “Welke toren veranderde? Wat moest er met de andere gebeuren?”
 - **Mogelijke verdelingen:** 1 en 6; 2 en 5; 3 en 4.
 - **Uitbreiding:** laat het kind uitleggen waarom het totaal gelijk bleef.
-- **In de app:** nee, dit is een concrete bouwuitbreiding. Splitsen laat geen torens bouwen of vrij alle verdelingen zoeken.
+- **In de app:** nee, dit is een concrete bouwuitbreiding. De digitale spellen laten geen torens bouwen of vrij alle verdelingen zoeken.
 
 ### S5 — Kies je eigen totaal
 
@@ -154,7 +154,7 @@ De opdrachten hieronder zijn eigen, aanpasbare uitwerkingen van deze uitgangspun
 - **Begeleidersvraag:** “Hoe zag je hoeveel er nog nodig waren?”
 - **Aanpassen:** begin met vijf of zes.
 - **Uitdaging:** bedenk een ander startgetal en maak opnieuw tien.
-- **In de app:** niet als tienraam; in **Splitsen → Maak een getal** zoekt het kind kaartjes die samen een doelgetal vormen. Op niveau 1 kan tien daarbij voorkomen.
+- **In de app:** niet als tienraam; in **Maak een getal** zoekt het kind kaartjes die samen een doelgetal vormen. Op niveau 1 kan tien daarbij voorkomen.
 
 ### G7 — Domino's herkennen en matchen
 

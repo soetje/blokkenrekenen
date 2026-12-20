@@ -30,6 +30,20 @@
     </div>
 
     <div class="stats">
+      <details class="worksheets">
+        <summary>Werkbladen downloaden</summary>
+        <form id="worksheets-form">
+          <label for="worksheets-level">Kies een niveau voor de werkbladen:</label>
+          <select id="worksheets-level" name="level">
+            <option value="1">Niveau 1</option>
+            <option value="2">Niveau 2</option>
+            <option value="3">Niveau 3</option>
+          </select>
+          <button type="submit">Download PDF</button>
+          <p>Elke download bevat nieuwe opdrachten. De keuze staat los van het spelniveau.</p>
+          <p id="worksheets-status" role="status" aria-live="polite"></p>
+        </form>
+      </details>
       <button id="sound-toggle" class="icon-btn" title="Geluid aan/uit" aria-label="Geluid aan of uit">
         🔊
       </button>
@@ -41,15 +55,28 @@
   </header>
 
   <div class="layout">
+  <div id="level-bar" class="difficulty-bar" role="group" aria-label="Kies een niveau voor alle spellen">
+    <button class="diff-btn" data-level="1" aria-label="Niveau 1, tot 20" title="Niveau 1, tot 20" aria-pressed="false"><span aria-hidden="true">⭐</span></button>
+    <button class="diff-btn" data-level="2" aria-label="Niveau 2, tot 50" title="Niveau 2, tot 50" aria-pressed="false"><span aria-hidden="true">⭐⭐</span></button>
+    <button class="diff-btn" data-level="3" aria-label="Niveau 3, tot 100" title="Niveau 3, tot 100" aria-pressed="false"><span aria-hidden="true">⭐⭐⭐</span></button>
+  </div>
   <div class="menu" id="menu">
   <button class="menu-toggle" id="menu-toggle" aria-expanded="true" aria-controls="mode-nav">
     <span>🎮 Spellen</span>
     <span class="menu-arrow" aria-hidden="true">▾</span>
   </button>
   <nav id="mode-nav" class="mode-nav" aria-label="Spelstanden">
-    <button class="mode-btn" data-mode="splits">
-      <span class="mode-icon">🧺</span>
-      <span>Splitsen</span>
+    <button class="mode-btn" data-mode="splits" data-variant="tens">
+      <span class="mode-icon">🧱</span>
+      <span>Blokken van 10</span>
+    </button>
+    <button class="mode-btn" data-mode="splits" data-variant="make-ten">
+      <span class="mode-icon">🔢</span>
+      <span>Maak een getal</span>
+    </button>
+    <button class="mode-btn" data-mode="splits" data-variant="missing">
+      <span class="mode-icon">❓</span>
+      <span>Ontbrekend deel</span>
     </button>
     <button class="mode-btn" data-mode="getalbeeld">
       <span class="mode-icon">🎲</span>
@@ -71,7 +98,7 @@
       <span class="mode-icon">🎯</span>
       <span>Vul aan</span>
     </button>
-    <button class="mode-btn active" data-mode="plusmin">
+    <button class="mode-btn active" data-mode="plusmin" aria-current="true">
       <span class="mode-icon">➕➖</span>
       <span>Plus &amp; Min</span>
     </button>
@@ -83,37 +110,10 @@
       <span class="mode-icon">➗</span>
       <span>Delen</span>
     </button>
-    <button class="mode-btn" data-mode="bouwen">
-      <span class="mode-icon">🧱</span>
-      <span>Blokken Bouwen</span>
-    </button>
   </nav>
   </div>
 
-  <div id="level-bar" class="difficulty-bar" role="group" aria-label="Kies een niveau voor alle spellen">
-    <button class="diff-btn" data-level="1" aria-label="Niveau 1, tot 20" title="Niveau 1, tot 20" aria-pressed="false"><span aria-hidden="true">⭐</span></button>
-    <button class="diff-btn" data-level="2" aria-label="Niveau 2, tot 50" title="Niveau 2, tot 50" aria-pressed="false"><span aria-hidden="true">⭐⭐</span></button>
-    <button class="diff-btn" data-level="3" aria-label="Niveau 3, tot 100" title="Niveau 3, tot 100" aria-pressed="false"><span aria-hidden="true">⭐⭐⭐</span></button>
-  </div>
-
   <div class="content">
-  <p class="level-guidance">Een ander niveau kiezen begint een nieuwe opdracht.</p>
-
-  <details class="worksheets">
-    <summary>Werkbladen downloaden</summary>
-    <form id="worksheets-form">
-      <label for="worksheets-level">Kies een niveau voor de werkbladen:</label>
-      <select id="worksheets-level" name="level">
-        <option value="1">Niveau 1</option>
-        <option value="2">Niveau 2</option>
-        <option value="3">Niveau 3</option>
-      </select>
-      <button type="submit">Download PDF</button>
-      <p>Elke download bevat nieuwe opdrachten. De keuze staat los van het spelniveau.</p>
-      <p id="worksheets-status" role="status" aria-live="polite"></p>
-    </form>
-  </details>
-
   <main class="game-container">
     <section id="activity-view" class="card hidden" aria-live="polite"></section>
 
@@ -138,33 +138,6 @@
 
     </section>
 
-    <!-- Vrij Bouwen Modus -->
-    <section id="build-view" class="card hidden">
-      <h2 class="build-title">Bouw je eigen Blokkenvriend!</h2>
-      <p class="build-subtitle">Tik op de knoppen om blokken erbij te doen of weg te halen.</p>
-
-      <div class="build-stage">
-        <div id="build-character" class="build-character" role="img"></div>
-      </div>
-
-      <div class="build-controls">
-        <button class="build-action minus" data-delta="-10">-10</button>
-        <button class="build-action minus" data-delta="-1">-1</button>
-        <div class="build-readout" id="build-number">5</div>
-        <button class="build-action plus" data-delta="1">+1</button>
-        <button class="build-action plus" data-delta="10">+10</button>
-      </div>
-
-      <div class="build-presets">
-        <button class="preset-btn" data-set="1">1</button>
-        <button class="preset-btn" data-set="4">4 (Vierkant!)</button>
-        <button class="preset-btn" data-set="7">7 (Regenboog!)</button>
-        <button class="preset-btn" data-set="9">9 (3×3)</button>
-        <button class="preset-btn" data-set="10">10 (Raket!)</button>
-        <button class="preset-btn" data-set="16">16 (4×4)</button>
-        <button class="preset-btn" data-set="25">25 (5×5)</button>
-      </div>
-    </section>
   </main>
   </div>
   </div>

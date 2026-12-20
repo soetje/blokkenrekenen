@@ -178,7 +178,7 @@
     });
 
     page('Patronen', 'Welke vormen komen hierna?',
-      'Kijk goed naar de rij. Teken de volgende drie vormen in de lege vakjes.');
+      'Teken de volgende drie vormen op de plekken na de stippellijnen.');
     const shape = (type, x, y, size) => {
       const cx = x + size / 2, cy = y + size / 2, r = size * 0.35;
       if (type === 0) doc.circle(cx, cy, r);
@@ -199,13 +199,20 @@
       box(12, y, 186, 33);
       if (!i) label(171, y + 6);
       const shown = pattern.length * 2;
-      const count = shown + 3;
-      const size = Math.min(19, 170 / count);
-      const start = 20 + (170 - size * count) / 2;
-      for (let j = 0; j < count; j++) {
-        const x = start + j * size;
-        if (j >= shown) rect(x + 1, y + 10, size - 2, size - 2, 1);
-        if (j < shown || !i) shape(pattern[j % pattern.length], x + 1, y + 10, size - 2);
+      const givenSpacing = 10.5;
+      const answerSpacing = 21;
+      const answerStart = 127;
+      const size = 13;
+      const start = answerStart - shown * givenSpacing;
+      for (let j = 0; j < shown; j++) {
+        shape(pattern[j % pattern.length], start + (j + 0.5) * givenSpacing - size / 2, y + 12, size);
+      }
+      for (let j = 0; j < 3; j++) {
+        const x = answerStart + j * answerSpacing;
+        doc.setLineDashPattern([0.6, 1.2], 0);
+        line(x, y + 8, x, y + 29);
+        doc.setLineDashPattern([], 0);
+        if (!i) shape(pattern[(shown + j) % pattern.length], x + (answerSpacing - size) / 2, y + 12, size);
       }
     });
 
