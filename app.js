@@ -5,7 +5,6 @@ const savedLevel = Number(localStorage.getItem('nb_global_level'));
 const state = {
   mode: 'plusmin', // Rekenspel, bouwspel of een begeleide activiteit
   level: Object.prototype.hasOwnProperty.call(LEVEL_MAX, savedLevel) ? savedLevel : 1,
-  tafel: 2,
   soundEnabled: true,
   voiceEnabled: false,
   currentQuestion: null,
@@ -82,8 +81,6 @@ const voiceToggleBtn = document.getElementById('voice-toggle');
 const voiceStatus = document.getElementById('voice-status');
 const modeButtons = document.querySelectorAll('.mode-btn');
 const diffButtons = document.querySelectorAll('.diff-btn[data-level]');
-const tafelButtons = document.querySelectorAll('.diff-btn[data-tafel]');
-const tafelBar = document.getElementById('tafel-bar');
 const quizView = document.getElementById('quiz-view');
 const buildView = document.getElementById('build-view');
 const activityView = document.getElementById('activity-view');
@@ -348,9 +345,9 @@ function generateOptions(answer, minVal, maxVal) {
   return shuffle([answer, ...shuffle(candidates).slice(0, optionCount - 1)]);
 }
 
-const TAFELS_PER_LEVEL = {
+const KEER_TABLES_PER_LEVEL = {
   1: [2, 5, 10],
-  2: [2, 3, 4, 5, 10],
+  2: [2, 5, 10],
   3: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
 };
 
@@ -446,13 +443,8 @@ function generateQuestion() {
     };
   }
 
-  let table;
-  if (state.mode === 'tafels') {
-    table = state.tafel;
-  } else {
-    const tables = lvl === 2 ? [2, 5, 10] : TAFELS_PER_LEVEL[lvl];
-    table = tables[randInt(0, tables.length - 1)];
-  }
+  const tables = KEER_TABLES_PER_LEVEL[lvl];
+  const table = tables[randInt(0, tables.length - 1)];
   const mult = randInt(1, Math.min(10, Math.floor(maxSum / table)));
   const ans = mult * table;
   return {
@@ -728,7 +720,6 @@ function renderQuestion() {
   const showVisuals = state.mode !== 'delen' &&
     (!['plusmin', 'keer'].includes(state.mode) || state.level === 1);
   visualStage.classList.toggle('hidden', !showVisuals);
-  visualStage.classList.toggle('table-mode', state.mode === 'tafels');
   const compact = q.visuals.length > 3 || state.level >= 3;
   (showVisuals ? q.visuals : []).forEach((item) => {
     if (item.type === 'block') {
@@ -742,12 +733,7 @@ function renderQuestion() {
         const group = document.createElement('div');
         group.className = 'equal-group';
         group.setAttribute('aria-label', `Groepje met ${item.each} blokje${item.each === 1 ? '' : 's'}`);
-        if (state.mode === 'tafels') {
-          group.setAttribute('role', 'img');
-          group.appendChild(createBlockFigure(item.each, true));
-        } else {
-          group.appendChild(createCounterTokens(item.each, 'counter-b'));
-        }
+        group.appendChild(createCounterTokens(item.each, 'counter-b'));
         groups.appendChild(group);
       }
       visualStage.appendChild(groups);
@@ -1299,19 +1285,11 @@ function getDieDots(number) {
 
 function startNumberRound(avoidPrevious = false) {
   const previous = state.numberTarget;
-  const max = { 1: 10, 2: 12, 3: 18 }[state.level];
-  state.numberTarget = randInt(1, max);
-  if (avoidPrevious && state.numberTarget === previous) state.numberTarget = (previous % max) + 1;
-  state.numberDice = [];
-  let remaining = state.numberTarget;
-  let diceLeft = Math.ceil(remaining / 6);
-  while (diceLeft > 1) {
-    const value = randInt(Math.max(1, remaining - 6 * (diceLeft - 1)), Math.min(6, remaining - diceLeft + 1));
-    state.numberDice.push(value);
-    remaining -= value;
-    diceLeft -= 1;
-  }
-  state.numberDice.push(remaining);
+  state.numberDice = Array.from({ length: state.level - 1 }, () => randInt(1, 6));
+  const subtotal = state.numberDice.reduce((sum, value) => sum + value, 0);
+  const lastValues = [1, 2, 3, 4, 5, 6].filter((value) => !avoidPrevious || subtotal + value !== previous);
+  state.numberDice.push(lastValues[randInt(0, lastValues.length - 1)]);
+  state.numberTarget = subtotal + state.numberDice[state.numberDice.length - 1];
   state.numberPhase = 'look';
   state.numberFeedback = '';
 }
@@ -1614,7 +1592,7 @@ activityView.addEventListener('click', (event) => {
     return;
   } else if (action === 'number-hide') {
     state.numberPhase = 'answer';
-    const alternatives = Array.from({ length: { 1: 10, 2: 12, 3: 18 }[state.level] }, (_, index) => index + 1)
+    const alternatives = Array.from({ length: 5 * state.level + 1 }, (_, index) => index + state.level)
       .filter((number) => number !== state.numberTarget);
     state.numberOptions = shuffle([
       state.numberTarget,
@@ -1729,13 +1707,6 @@ function updateLevelControls() {
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
   });
-  const allowedTables = TAFELS_PER_LEVEL[state.level];
-  if (!allowedTables.includes(state.tafel)) state.tafel = allowedTables[0];
-  tafelButtons.forEach((button) => {
-    const table = Number(button.dataset.tafel);
-    button.classList.toggle('hidden', !allowedTables.includes(table));
-    button.classList.toggle('active', table === state.tafel);
-  });
   document.querySelectorAll('.preset-btn').forEach((button) => {
     button.classList.toggle('hidden', Number(button.dataset.set) > LEVEL_MAX[state.level]);
   });
@@ -1749,8 +1720,6 @@ function openCurrentMode(newMode = false) {
   clearTimeout(routeTimer);
   routeTimer = null;
   const isActivity = ACTIVITY_MODES.includes(state.mode);
-  const isTafels = state.mode === 'tafels';
-  tafelBar.classList.toggle('hidden', !isTafels);
 
   if (isActivity) {
     if (state.mode === 'splits') {
@@ -1801,16 +1770,6 @@ diffButtons.forEach((btn) => {
 });
 
 nextQuestionBtn.addEventListener('click', renderQuestion);
-
-tafelButtons.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const table = Number(btn.dataset.tafel);
-    if (!TAFELS_PER_LEVEL[state.level].includes(table)) return;
-    state.tafel = table;
-    updateLevelControls();
-    renderQuestion();
-  });
-});
 
 soundToggleBtn.addEventListener('click', () => {
   state.soundEnabled = !state.soundEnabled;

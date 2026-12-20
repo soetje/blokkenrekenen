@@ -8,7 +8,7 @@ BlokkenRekenen is een aanvulling op spelen, praten en rekenen met echte material
 
 - Kies een spel in het menu.
 - Kies bovenaan één niveau voor alle spellen: **⭐ tot 20**, **⭐⭐ tot 50** of **⭐⭐⭐ tot 100**. De keuze blijft op dit apparaat bewaard. Een ander niveau kiezen begint een nieuwe opdracht; bij Blokken Bouwen blijft het aantal staan zolang het binnen het nieuwe bereik past. Het niveau is geen leeftijds- of beheersingsmeting.
-- Bij sommige spellen zijn de aantallen bewust kleiner: dobbelstenen gaan bijvoorbeeld maximaal tot 10, 12 of 18. Bij patronen en routes verandert de moeilijkheid in plaats van een getalbereik.
+- Bij sommige spellen zijn de aantallen bewust kleiner: dobbelstenen gaan bijvoorbeeld maximaal tot 6, 12 of 18. Bij patronen en routes verandert de moeilijkheid in plaats van een getalbereik.
 - Bij de rekenvragen kies je meestal een antwoord uit vier mogelijkheden. Een verkeerd antwoord geeft een hint en een nieuwe poging; na een goed antwoord bepaalt de speler met **Volgende** wanneer de volgende vraag komt.
 - Bij **Splitsen**, **Onthouden**, **Patronen**, **Zoek de schat** en **Winkeltje** verschijnen aanwijzingen en knoppen bij de opdracht zelf. Er is geen aftelklok; meestal kiest de speler zelf wanneer die verdergaat. Bij **Maak een getal** verschijnt na het derde paar automatisch een nieuwe puzzel.
 - Geluid en automatisch voorlezen zijn apart aan of uit te zetten. De luidspreker bij een opdracht leest die opdracht voor met een Nederlandse stem van het apparaat of de browser. Als die ontbreekt, verschijnt een melding om een Nederlandse stem te installeren.
@@ -54,7 +54,7 @@ Kies in dit spel een van vier opdrachten. Bij het openen begint het spel met **B
 
 **Oefent:** hoeveelheden herkennen door dobbelsteenpatronen te zien of de stippen te tellen.
 
-Bekijk de dobbelstenen zonder tijdslimiet. Op niveau 1 gaat het tot 10, op niveau 2 tot 12 en op niveau 3 tot 18. Tot en met 6 stippen zie je één dobbelsteen, tot en met 12 twee en daarboven drie. Druk op **Ik ben klaar**: de dobbelstenen worden verborgen en je kiest een van vier getallen. Met **Laat nog eens zien** bekijk je dezelfde dobbelstenen opnieuw. Een fout antwoord geeft een hint; na een goed antwoord komen ze terug en kies je wanneer het volgende getal verschijnt.
+Bekijk de dobbelstenen zonder tijdslimiet. Op niveau 1 zie je één dobbelsteen (1–6 stippen), op niveau 2 twee (2–12 stippen) en op niveau 3 drie (3–18 stippen). Druk op **Ik ben klaar**: de dobbelstenen worden verborgen en je kiest een van vier getallen. Met **Laat nog eens zien** bekijk je dezelfde dobbelstenen opnieuw. Een fout antwoord geeft een hint; na een goed antwoord komen ze terug en kies je wanneer het volgende getal verschijnt.
 
 De app ziet niet of een kind direct een hoeveelheid herkent of de blokjes telt; bespreek daarvoor de gekozen aanpak.
 
@@ -103,10 +103,6 @@ Na een fout antwoord geeft het spel een hint. Na een goed antwoord toont de verd
 
 Het gekozen niveau begrenst het totaal en de antwoordknoppen.
 
-### 10. Tafels
-
-**Oefent:** één gekozen tafel. Kies een beschikbare tafel: op niveau 1 de tafels van 2, 5 en 10; op niveau 2 ook 3 en 4; op niveau 3 alle tafels van 1 tot en met 10. De vermenigvuldiger loopt van 1 tot en met 10, maar het product blijft binnen het gekozen bereik. Elk gelijk groepje is een blokkenpoppetje met het gekozen aantal blokjes. Kies een van vier antwoorden. Fouten geven een hint; na een goed antwoord kies je **Volgende**. De beloning hoort bij het gezamenlijke niveau.
-
-### 11. Blokken Bouwen
+### 10. Blokken Bouwen
 
 **Oefent:** aantallen veranderen en blokkenfiguren bekijken. Met `−10`, `−1`, `+1` en `+10` verander je het aantal. Het blijft tussen 1 en de bovengrens van het gekozen niveau. Tot en met 20 zie je een blokkenvriend; daarboven zie je blokken van tien en losse blokjes. Snelkeuzes bieden aantallen binnen het niveau. Er is geen opdrachtcontrole voor deze vrije bouwstand.

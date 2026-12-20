@@ -685,16 +685,6 @@ button {
   background: rgba(255, 255, 255, 0.8);
 }
 
-.table-mode .equal-group {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-}
-
-.table-mode .nb-grid.compact {
-  --bs: 20px;
-}
-
 .feedback-banner.hint,
 .feedback-banner.with-hint {
   background: #eff6ff;
@@ -1450,11 +1440,6 @@ button {
   padding: 6px 5px;
   font-size: 1rem;
   white-space: nowrap;
-}
-
-.diff-label {
-  font-weight: 700;
-  color: var(--text-muted);
 }
 
 .diff-btn {

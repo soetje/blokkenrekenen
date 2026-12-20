@@ -7,7 +7,7 @@ BlokkenRekenen is een Nederlandstalig rekenspel voor kinderen. Je speelt het in 
 ## Spelstanden
 
 - **Splitsen** — maak getallen met blokken van 10, reken met twee bakjes, zoek kaartjes die samen een getal maken en zoek een ontbrekend deel. Bij de bakjes verschijnen willekeurig opdrachten over samenvoegen, twee gelijke groepjes of eerlijk verdelen.
-- **Onthouden** — herken hoeveelheden op dobbelstenen, zonder tijdsdruk
+- **Onthouden** — herken hoeveelheden op één, twee of drie dobbelstenen, afhankelijk van het niveau en zonder tijdsdruk
 - **Patronen** — maak een rij vormen af
 - **Zoek de schat** — bedenk een route om obstakels naar een schat
 - **Winkeltje** — betaal een voorwerp precies met munten en een briefje
@@ -15,7 +15,6 @@ BlokkenRekenen is een Nederlandstalig rekenspel voor kinderen. Je speelt het in 
 - **Plus & Min** — met plaatjes en hulpmiddelen bij niveau 1
 - **Keer** — met plaatjes bij niveau 1
 - **Delen** — oefen deelsommen, met een verdeelhulp bij niveau 1
-- **Tafels**
 - **Blokken Bouwen** — oefen met blokken en getallen
 
 Kies één niveau voor alle spellen: ⭐ tot 20, ⭐⭐ tot 50 of ⭐⭐⭐ tot 100. Dit is geen leeftijds- of beheersingsmeting; sommige spellen gebruiken kleinere aantallen of passen een andere moeilijkheid aan. Na een goed antwoord bepaalt de speler zelf wanneer de volgende som verschijnt. Er is geen puntentelling. Eerder opgeslagen punten blijven op het apparaat bewaard, maar worden niet getoond of bijgewerkt. Geluid en voorlezen zijn optioneel.
