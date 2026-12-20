@@ -14,6 +14,26 @@ BlokkenRekenen is een aanvulling op spelen, praten en rekenen met echte material
 - Geluid en automatisch voorlezen zijn apart aan of uit te zetten. De luidspreker bij een opdracht leest die opdracht voor met een Nederlandse stem van het apparaat of de browser. Als die ontbreekt, verschijnt een melding om een Nederlandse stem te installeren.
 - Er is geen puntentelling. Eerder opgeslagen punten blijven op het apparaat bewaard, maar worden niet getoond of bijgewerkt.
 
+## Overzicht niveaus
+
+De tabel beschrijft de huidige lokale versie. Je kunt hierin gewenste wijzigingen noteren; de spelcode moet daarna apart worden aangepast om ze door te voeren.
+
+| Spel | ⭐ Niveau 1 | ⭐⭐ Niveau 2 | ⭐⭐⭐ Niveau 3 |
+|---|---|---|---|
+| **Splitsen: blokken van 10** | Getallen 10–20 | 10–50 | 10–100 |
+| **Splitsen: bakjes** | Samenvoegen, gelijke groepjes en verdelen tot 20 | Tot 50; verdelen kan ook met stappen van 10 | Tot 100; ook stappen van 10 |
+| **Splitsen: maak een getal** | Doelgetallen 6–20 | 11–50 | 21–100 |
+| **Splitsen: ontbrekend deel** | Totalen 7–20 | 11–50; ook stappen van 10 | 21–100; ook stappen van 10 |
+| **Onthouden** | 1 dobbelsteen: 1–6 stippen | 2 dobbelstenen: 2–12 | 3 dobbelstenen: 3–18 |
+| **Patronen** | Herhaling van 2 vormen | Herhalingen van 3 of 4 vormen | Herhalingen van 4 of 5 vormen |
+| **Zoek de schat** | Raster 4×4; 4 pijlen | Raster 4×4; 5–6 pijlen | Raster 5×5; 6–8 pijlen |
+| **Winkeltje** | Prijzen tot €20; €1, €2 en €5 | Tot €50; ook €10 en €20 | Tot €100; ook €50 |
+| **Vul aan** | Aanvullen tot een tiental tot 20; met blokjeshulp | Tot 50; met blokjeshulp | Tot 100; zonder blokjeshulp |
+| **Plus & Min** | Tot 20; met plaatjes en hulpmiddelen | Tot 50; alleen de som | Tot 100; alleen de som |
+| **Keer** | Tafels van 2, 5 en 10; met plaatjes | Tafels van 2, 5 en 10; zonder plaatjes | Tafels van 1–10; zonder plaatjes |
+| **Delen** | Delen door 2 of 5; met verdeelhulp | Door 2, 5 of 10; zonder plaatjes | Door 2–10; zonder plaatjes |
+| **Blokken Bouwen** | Bouwen tot 20 blokjes | Tot 50 blokjes | Tot 100 blokjes |
+
 ## Spellen
 
 ### 1. Splitsen
@@ -105,4 +125,4 @@ Het gekozen niveau begrenst het totaal en de antwoordknoppen.
 
 ### 10. Blokken Bouwen
 
-**Oefent:** aantallen veranderen en blokkenfiguren bekijken. Met `−10`, `−1`, `+1` en `+10` verander je het aantal. Het blijft tussen 1 en de bovengrens van het gekozen niveau. Tot en met 20 zie je een blokkenvriend; daarboven zie je blokken van tien en losse blokjes. Snelkeuzes bieden aantallen binnen het niveau. Er is geen opdrachtcontrole voor deze vrije bouwstand.
+**Oefent:** aantallen veranderen en blokkenfiguren bekijken. Met `−10`, `−1`, `+1` en `+10` verander je het aantal. Het blijft tussen 1 en de bovengrens van het gekozen niveau. De blokkenvriend toont voor elk aantal evenveel blokjes. Snelkeuzes bieden aantallen binnen het niveau. Er is geen opdrachtcontrole voor deze vrije bouwstand.

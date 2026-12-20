@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blokkenrekenen-v53';
+const CACHE_NAME = 'blokkenrekenen-v55';
 const APP_SHELL = ['./', 'index.html', 'style.css', 'app.js', 'icon.svg'];
 
 self.addEventListener('install', (event) => {

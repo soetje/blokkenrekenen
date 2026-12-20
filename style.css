@@ -360,6 +360,14 @@ button {
   transform: translateY(-2px);
 }
 
+.mode-btn > span:last-child {
+  white-space: nowrap;
+}
+
+.mode-icon {
+  flex-shrink: 0;
+}
+
 .mode-btn.active {
   background: #fef08a;
   border-color: #eab308;
@@ -836,17 +844,6 @@ button {
 
 .base-unit-visual {
   align-content: center;
-}
-
-.build-place-value {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-}
-
-.build-place-value .base-ten-visual,
-.build-place-value .base-unit-visual {
-  min-height: 0;
 }
 
 .base-ten-rod {
@@ -1832,6 +1829,14 @@ border-color: #2563eb;
   margin-bottom: 18px;
 }
 
+.build-stage .nb-block {
+  border-radius: calc(var(--bs) * 0.22);
+}
+
+.build-stage .nb-grid.small .nb-block {
+  border-width: 1.5px;
+}
+
 .build-controls {
   display: flex;
   justify-content: center;
@@ -1920,7 +1925,7 @@ border-color: #2563eb;
     height: 52px;
   }
   .mode-btn {
-    padding: 14px 20px;
+    padding: 14px 12px;
     font-size: 1.15rem;
   }
   .diff-btn {
@@ -2012,6 +2017,12 @@ border-color: #2563eb;
 @media (max-width: 900px) {
   .visual-stage .nb-grid.small {
     --bs: 12px;
+  }
+  .build-stage .nb-grid {
+    --bs: clamp(18px, 3vw, 34px);
+  }
+  .build-stage .nb-grid.small {
+    --bs: clamp(10px, 2vw, 20px);
   }
   .number-picture-wrap .die-face {
     grid-template-columns: repeat(3, 14px);

@@ -201,11 +201,9 @@ function launchConfetti() {
 
 // Bepaal het aantal kolommen zodat grote getallen mooi als rechthoek/toren tekenen
 function getColumnsForNumber(n) {
+  const squareRoot = Math.sqrt(n);
+  if (n > 1 && Number.isInteger(squareRoot)) return squareRoot;
   if (n <= 3) return 1;
-  if (n === 4) return 2;
-  if (n === 9) return 3;
-  if (n === 16) return 4;
-  if (n === 25) return 5;
   if (n <= 10) return 2;
   if (n <= 20) return 4;
   if (n > 50) return 10;
@@ -240,7 +238,7 @@ function createBlockFigure(n, compact) {
   const wrapper = document.createElement('div');
   wrapper.className = 'nb-character';
 
-  const isSquare = [4, 9, 16, 25, 36, 49].includes(n);
+  const isSquare = n > 1 && Number.isInteger(Math.sqrt(n));
   const badge = document.createElement('div');
   badge.className = 'nb-numberling';
   badge.innerHTML = isSquare ? `<span class="nb-crown" title="Vierkant getal!">👑</span>${n}` : String(n);
@@ -813,20 +811,8 @@ function renderBuildCharacter() {
   const n = state.buildNumber;
   buildNumberEl.textContent = n;
   buildCharacterEl.innerHTML = '';
-  if (n <= 20) {
-    buildCharacterEl.appendChild(createBlockFigure(n, false));
-  } else {
-    const tens = Math.floor(n / 10);
-    const ones = n % 10;
-    const visual = document.createElement('div');
-    visual.className = 'build-place-value';
-    visual.setAttribute('role', 'img');
-    visual.setAttribute('aria-label', `${tens} blokken van 10 en ${ones} losse blokjes`);
-    const rod = `<span class="base-ten-rod" aria-hidden="true">${'<span class="base-ten-cube"></span>'.repeat(10)}</span>`;
-    visual.innerHTML = `<div class="base-ten-visual">${rod.repeat(tens)}</div>
-      <div class="base-unit-visual">${'<span class="base-unit-cube" aria-hidden="true"></span>'.repeat(ones)}</div>`;
-    buildCharacterEl.appendChild(visual);
-  }
+  buildCharacterEl.setAttribute('aria-label', `Blokkenvriend met ${n} ${n === 1 ? 'blokje' : 'blokjes'}`);
+  buildCharacterEl.appendChild(createBlockFigure(n, false));
   if (state.voiceEnabled) {
     speakDutch(String(n));
   }
