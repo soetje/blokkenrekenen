@@ -14,6 +14,14 @@ BlokkenRekenen is een aanvulling op spelen, praten en rekenen met echte material
 - Geluid en automatisch voorlezen zijn apart aan of uit te zetten. De luidspreker bij een opdracht leest die opdracht voor met een Nederlandse stem van het apparaat of de browser. Als die ontbreekt, verschijnt een melding om een Nederlandse stem te installeren.
 - Er is geen puntentelling. Eerder opgeslagen punten blijven op het apparaat bewaard, maar worden niet getoond of bijgewerkt.
 
+## Werkbladen downloaden
+
+Kies **Werkbladen downloaden** en vervolgens apart het niveau voor de PDF. Die keuze verandert het digitale spelniveau niet. De PDF bevat per spel een zwart-witwerkblad met een naamveld en een ingevuld voorbeeld. De opdrachten worden lokaal opnieuw samengesteld. Opeenvolgende downloads op hetzelfde apparaat verschillen; eerder gemaakte opdrachten kunnen later opnieuw voorkomen.
+
+Winkeltje heeft twee bladen, één om geld te tekenen en één om geld af te strepen. Delen wordt op niveau 1 overgeslagen en Blokken Bouwen staat alleen op niveau 1. **Getallenbouwer** is een extra werkblad, geen digitaal spel: schrijf aantallen bij de keergetallen om samen het doelgetal te maken. Meerdere antwoorden zijn mogelijk. Het werkblad gebruikt op niveau 1 ×10 en ×1, op niveau 2 ook ×2 en op niveau 3 ook ×5. Bij Splitsen blijven de aantallen op alle werkbladen bewust klein, zodat de ontbrekende stippen getekend kunnen worden.
+
+De werkbladen worden op het apparaat gemaakt; er worden geen ingevulde gegevens verstuurd. Na het eerste laden werkt de download ook offline.
+
 ## Overzicht niveaus
 
 De tabel beschrijft de huidige lokale versie. Je kunt hierin gewenste wijzigingen noteren; de spelcode moet daarna apart worden aangepast om ze door te voeren.

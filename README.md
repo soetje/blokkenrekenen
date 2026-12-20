@@ -23,6 +23,12 @@ Voorlezen gebruikt een Nederlandse stem van het apparaat of de browser, bij voor
 
 Voor de volledige werking van alle spelstanden, opdrachten en controles, zie [SPELUITLEG.md](./SPELUITLEG.md).
 
+## Werkbladen
+
+Open **Werkbladen downloaden**, kies een niveau en download de PDF. Deze keuze staat los van het niveau van het digitale spel. De PDF bevat zwart-witte A4-werkbladen met een naamveld en een uitgewerkt voorbeeld. De opgaven worden op het apparaat gemaakt en wisselen per download; het apparaat onthoudt per niveau een getal om opeenvolgende downloads te laten verschillen.
+
+Winkeltje heeft twee bladen: geld tekenen en geld afstrepen. Delen ontbreekt op niveau 1; Blokken Bouwen staat alleen op niveau 1. Getallenbouwer is alleen een werkblad en staat op alle niveaus.
+
 ## Lokaal starten
 
 Er is geen buildstap of pakketinstallatie nodig. Serveer de projectmap via een lokale webserver, bijvoorbeeld met Python:
@@ -44,4 +50,6 @@ De service worker bewaart de websitebestanden voor gebruik wanneer je tijdelijk 
 - `index.html` — pagina en interface
 - `style.css` — opmaak en responsive ontwerp
 - `app.js` — spelregels, bediening en voortgang
+- `werkbladen.js` — opgaven en PDF-opmaak voor de werkbladen
+- `vendor/jspdf.umd.min.js` — jsPDF 4.2.1, met licentie in `vendor/jspdf-LICENSE.txt`
 - `sw.js` — offline cache en bijwerken van webbestanden

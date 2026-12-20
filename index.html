@@ -99,6 +99,21 @@
   <div class="content">
   <p class="level-guidance">Een ander niveau kiezen begint een nieuwe opdracht.</p>
 
+  <details class="worksheets">
+    <summary>Werkbladen downloaden</summary>
+    <form id="worksheets-form">
+      <label for="worksheets-level">Kies een niveau voor de werkbladen:</label>
+      <select id="worksheets-level" name="level">
+        <option value="1">Niveau 1</option>
+        <option value="2">Niveau 2</option>
+        <option value="3">Niveau 3</option>
+      </select>
+      <button type="submit">Download PDF</button>
+      <p>Elke download bevat nieuwe opdrachten. De keuze staat los van het spelniveau.</p>
+      <p id="worksheets-status" role="status" aria-live="polite"></p>
+    </form>
+  </details>
+
   <main class="game-container">
     <section id="activity-view" class="card hidden" aria-live="polite"></section>
 
@@ -154,6 +169,8 @@
   </div>
   </div>
 
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="werkbladen.js"></script>
   <script src="app.js"></script>
   <script>
     if ('serviceWorker' in navigator) {

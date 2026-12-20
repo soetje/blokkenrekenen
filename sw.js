@@ -1,5 +1,5 @@
-const CACHE_NAME = 'blokkenrekenen-v55';
-const APP_SHELL = ['./', 'index.html', 'style.css', 'app.js', 'icon.svg'];
+const CACHE_NAME = 'blokkenrekenen-v56';
+const APP_SHELL = ['./', 'index.html', 'style.css', 'app.js', 'werkbladen.js', 'vendor/jspdf.umd.min.js', 'icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
