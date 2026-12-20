@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BlokkenRekenen</title>
   <meta name="theme-color" content="#7dd3fc" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="BlokkenRekenen" />
-  <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -39,26 +36,8 @@
       <button id="voice-toggle" class="icon-btn" title="Voorlezen aan/uit" aria-label="Voorlezen aan of uit">
         🗣️
       </button>
-      <button id="reset-scores" class="icon-btn" title="Puntentelling wissen" aria-label="Puntentelling wissen">
-        🔄
-      </button>
-      <button id="download-app" class="download-app" type="button" aria-label="Download Android-app, alleen voor Android">
-        <span class="download-app-icon" aria-hidden="true">⬇️</span>
-        <span class="download-app-label">Android</span>
-      </button>
     </div>
-    <dialog id="download-dialog" class="download-dialog" aria-labelledby="download-dialog-title">
-      <form id="download-form">
-        <h2 id="download-dialog-title">Android-app downloaden</h2>
-        <label for="download-code">Vul de code in om verder te gaan:</label>
-        <input id="download-code" class="download-code-input" type="password" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="download-error" required />
-        <p id="download-error" class="download-error" aria-live="polite"></p>
-        <div class="download-dialog-actions">
-          <button id="download-cancel" class="download-cancel" type="button">Annuleren</button>
-          <button class="download-submit" type="submit">Verder</button>
-        </div>
-      </form>
-    </dialog>
+    <p id="voice-status" class="voice-status" role="status" aria-live="polite"></p>
   </header>
 
   <div class="layout">
@@ -68,6 +47,30 @@
     <span class="menu-arrow" aria-hidden="true">▾</span>
   </button>
   <nav id="mode-nav" class="mode-nav" aria-label="Spelstanden">
+    <button class="mode-btn" data-mode="splits">
+      <span class="mode-icon">🧺</span>
+      <span>Splitsen</span>
+    </button>
+    <button class="mode-btn" data-mode="getalbeeld">
+      <span class="mode-icon">🎲</span>
+      <span>Onthouden</span>
+    </button>
+    <button class="mode-btn" data-mode="patronen">
+      <span class="mode-icon pattern-icon" aria-hidden="true">🔴🟦🔴</span>
+      <span>Patronen</span>
+    </button>
+    <button class="mode-btn" data-mode="schat">
+      <span class="mode-icon">🗺️</span>
+      <span>Zoek de schat</span>
+    </button>
+    <button class="mode-btn" data-mode="winkel">
+      <span class="mode-icon">🛒</span>
+      <span>Winkeltje</span>
+    </button>
+    <button class="mode-btn" data-mode="aanvullen">
+      <span class="mode-icon">🎯</span>
+      <span>Vul aan</span>
+    </button>
     <button class="mode-btn active" data-mode="plusmin">
       <span class="mode-icon">➕➖</span>
       <span>Plus &amp; Min</span>
@@ -84,10 +87,6 @@
       <span class="mode-icon">🔢</span>
       <span>Tafels</span>
     </button>
-    <button class="mode-btn" data-mode="aanvullen">
-      <span class="mode-icon">🧩</span>
-      <span>Maak</span>
-    </button>
     <button class="mode-btn" data-mode="bouwen">
       <span class="mode-icon">🧱</span>
       <span>Blokken Bouwen</span>
@@ -95,36 +94,20 @@
   </nav>
   </div>
 
+  <div id="level-bar" class="difficulty-bar" role="group" aria-label="Kies een niveau voor alle spellen">
+    <button class="diff-btn" data-level="1" aria-label="Niveau 1, tot 20" title="Niveau 1, tot 20" aria-pressed="false"><span aria-hidden="true">⭐</span></button>
+    <button class="diff-btn" data-level="2" aria-label="Niveau 2, tot 50" title="Niveau 2, tot 50" aria-pressed="false"><span aria-hidden="true">⭐⭐</span></button>
+    <button class="diff-btn" data-level="3" aria-label="Niveau 3, tot 100" title="Niveau 3, tot 100" aria-pressed="false"><span aria-hidden="true">⭐⭐⭐</span></button>
+  </div>
+
   <div class="content">
-  <div class="progress-wrap">
-    <div class="progress-track">
-      <div id="progress-fill" class="progress-fill"></div>
-      <div class="progress-ticks"></div>
-    </div>
-    <span id="progress-text" class="progress-text"></span>
-  </div>
-
-  <div id="trophy-case" class="trophy-case" aria-label="Mijn trofeeën"></div>
-
-  <div id="reward-popup" class="reward-popup" aria-live="polite">
-    <div class="reward-card">
-      <div class="reward-trophy">🏆</div>
-      <p class="reward-title">Beloning verdiend!</p>
-      <p class="reward-sub">Je hebt weer 10 sterren gehaald</p>
-    </div>
-  </div>
+  <p class="level-guidance">Een ander niveau kiezen begint een nieuwe opdracht.</p>
 
   <main class="game-container">
+    <section id="activity-view" class="card hidden" aria-live="polite"></section>
+
     <!-- Rekenmodus (Plus/Min, Aanvullen, Keer) -->
     <section id="quiz-view" class="card">
-      <div id="level-bar" class="difficulty-bar">
-        <span class="diff-label">Niveau:</span>
-        <button class="diff-btn active" data-level="1" aria-label="Tot 10"><span class="level-stats">⭐</span><span class="level-sep">|</span><span class="level-trophies" data-level-trophies="1">🏆 0</span></button>
-        <button class="diff-btn" data-level="2" aria-label="Tot 20"><span class="level-stats">⭐⭐</span><span class="level-sep">|</span><span class="level-trophies" data-level-trophies="2">🏆 0</span></button>
-        <button class="diff-btn" data-level="3" aria-label="Super (tot 50)"><span class="level-stats">⭐⭐⭐</span><span class="level-sep">|</span><span class="level-trophies" data-level-trophies="3">🏆 0</span></button>
-        <button class="diff-btn" data-level="4" aria-label="Mega (tot 100)"><span class="level-stats">⭐⭐⭐⭐</span><span class="level-sep">|</span><span class="level-trophies" data-level-trophies="4">🏆 0</span></button>
-      </div>
-
       <div id="tafel-bar" class="difficulty-bar hidden">
         <span class="diff-label">Tafel:</span>
         <button class="diff-btn active" data-tafel="1" aria-label="Tafel van 1">1</button>
@@ -142,17 +125,19 @@
       <div id="visual-stage" class="visual-stage">
         <!-- Hier komen de blokkenfiguren -->
       </div>
+      <div id="action-stage" class="action-stage hidden"></div>
+      <div id="division-workbench" class="division-workbench hidden"></div>
 
       <div id="question-box" class="question-box">
         <span id="question-text">3 + 4 = ?</span>
         <button id="speak-btn" class="speak-btn" title="Lees voor" aria-label="Lees de som voor">🔈</button>
       </div>
-
       <div id="feedback-banner" class="feedback-banner hidden"></div>
 
       <div id="answers-grid" class="answers-grid">
         <!-- Antwoordknoppen worden hier gegenereerd -->
       </div>
+      <button id="next-question" class="next-question hidden" type="button">Volgende</button>
 
     </section>
 

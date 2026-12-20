@@ -1,5 +1,5 @@
-const CACHE_NAME = 'blokkenrekenen-v10';
-const APP_SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'icon.svg'];
+const CACHE_NAME = 'blokkenrekenen-v51';
+const APP_SHELL = ['./', 'index.html', 'style.css', 'app.js', 'icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
